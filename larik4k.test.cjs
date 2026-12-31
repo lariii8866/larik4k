@@ -2,13 +2,13 @@ const vm = require('node:vm'), fs = require('node:fs'), assert = require('node:a
 let selection, played, notice, registered=0, settings=0, tick, videos=[], calls=[], listeners={}, buttons=[], requests=[], store={};
 const target={length:1,find:()=>({length:0}),append:()=>{}};
 const Lampa={Noty:{show:s=>notice=s},Select:{show:s=>selection=s,close:()=>{}},Player:{play:x=>played=x},Controller:{toggle:()=>{}},Storage:{get:(k)=>store[k]||''},SettingsApi:{addComponent:()=>registered++,addParam:spec=>{settings++;assert.notEqual(spec.param.values,undefined);}},Listener:{follow:(key,cb)=>listeners[key]=cb}};
-function XHR(){requests.push(this);this.open=(method,url)=>this.url=url;this.send=()=>calls.push(this.url);}
+function XHR(){requests.push(this);this.open=(method,url)=>{this.method=method;this.url=url;};this.setRequestHeader=(key,value)=>{};this.send=body=>{this.body=body;calls.push(this.url);};}
 const context={window:{Lampa,appready:true,$:x=>x.startsWith('<')?{on:(ev,cb)=>buttons.push(cb)}:{eq:()=>target}},URL,XMLHttpRequest:XHR,console,document:{querySelectorAll:()=>videos},setInterval:fn=>{tick=fn;return 1},clearInterval:()=>{}};
 const source=fs.readFileSync(require('node:path').join(__dirname,'larik4k.js'),'utf8');
 vm.runInNewContext(source,context);vm.runInNewContext(source,context);
 const choose=(i)=>selection.onSelect(selection.items[i]);
 const respond=(data,status=200)=>{let r=requests.at(-1);r.status=status;r.responseText=JSON.stringify(data);r.onload();};
-assert.equal(registered,1);assert.equal(settings,2);
+assert.equal(registered,1);assert.equal(settings,3);
 buttons[0]();choose(4);assert.match(played.url,/2160-hevc/);
 videos=[{src:played.url,videoWidth:3840,videoHeight:2160,paused:false}];tick();assert.match(notice,/3840×2160/);
 buttons[0]();store.larik4k_stream_url='javascript:alert(1)';choose(2);assert.match(notice,/HTTP/);
@@ -55,7 +55,7 @@ const holder={find:()=>({length:0,first:()=>({length:1,append:()=>{}})})};
 listeners.full({type:'complite',data:{movie:{title:'Синтел', release_date:'2010-01-01'}},object:{activity:{render:()=>holder}}});
 buttons.at(-1)();choose(1);assert.equal(selection.items.length,1);assert.match(selection.items[0].title,/Sintel/);choose(0);choose(0);assert.equal(played.subtitles.length,2);assert.match(played.subtitles[0].url,/lang=ru/);
 buttons[0]();choose(1);requests.at(-1).ontimeout();assert.match(notice,/Время ожидания/);
-buttons[0]();choose(1);respond({},500);assert.match(notice,/HTTP 500/);assert.match(selection.title,/0.4.0/);
+buttons[0]();choose(1);respond({},500);assert.match(notice,/HTTP 500/);assert.match(selection.title,/0.5.0/);
 // Two catalogs load concurrently; matching titles combine into one quality list.
 store.larik4k_catalog_url='https://example.com/a.json | https://example.com/b.json';
 buttons[0]();choose(1);
@@ -72,3 +72,26 @@ assert.match(selection.items[0].title,/Still available/);assert.match(notice,/1 
 buttons.at(-1)();choose(0);a=requests.at(-2);b=requests.at(-1);a.ontimeout();b.ontimeout();
 assert.match(selection.items[0].title,/Sintel/);
 console.log('PASS: initialization, settings, test playback, dimension readout, URL validation, open catalog, quality ordering, HEVC priority, 8K/bitrate filtering, escaping, movie matching, request errors');
+
+// Local library uses only a user-selected private IPv4 origin and the documented library API.
+const serverMenu=()=>{buttons[0]();choose(selection.items.findIndex(e=>e.action==='server'));};
+let count=requests.length;
+store.larik4k_server_url='https://example.com';serverMenu();assert.equal(requests.length,count);assert.match(notice,/локальный адрес/);
+store.larik4k_server_url='http://192.168.1.131:8090/?token=bad';serverMenu();assert.equal(requests.length,count);
+store.larik4k_server_url='http://192.168.1.131:8090';
+const hash='1234567890abcdef1234567890abcdef12345678';
+serverMenu();
+assert.equal(requests.at(-1).method,'POST');assert.equal(requests.at(-1).url,'http://192.168.1.131:8090/torrents');
+assert.deepEqual(JSON.parse(requests.at(-1).body),{action:'list'});
+respond([{hash,title:'Big Buck Bunny <img>',file_stats:[{id:2,path:'film/Big Buck Bunny.mp4',length:1024},{id:1,path:'file.exe'},{id:-1,path:'x.mp4'}]},{hash:'invalid',title:'bad'}]);
+assert.match(notice,/подключён/);assert.match(selection.items[0].title,/&lt;img&gt;/);assert.equal(selection.items.length,3);
+choose(0);assert.equal(selection.items.length,2);choose(0);
+assert.equal(played.url,'http://192.168.1.131:8090/stream/Big%20Buck%20Bunny.mp4?link='+hash+'&index=2&play');
+serverMenu();respond([{hash,title:'Sintel'}]);choose(0);
+assert.deepEqual(JSON.parse(requests.at(-1).body),{action:'get',hash});
+respond({file_stats:[{id:3,path:'Sintel.webm'}]});choose(0);assert.match(played.url,/Sintel.webm.*index=3/);
+serverMenu();respond([],200);assert.match(notice,/записей 0/);
+serverMenu();respond({},403);assert.match(notice,/HTTP 403/);
+serverMenu();respond({},401);assert.match(notice,/HTTP 401/);
+serverMenu();requests.at(-1).onerror();assert.match(notice,/CORS/);
+console.log('PASS: LAN origin validation, library list/get, safe video selection, direct playback, empty list, access and network errors');

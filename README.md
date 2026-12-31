@@ -7,7 +7,7 @@ Lampa plugin for LG webOS TV, developed for LG 55UQ75006LF (webOS 22). No root c
 Add the following URL in Lampa's plugin settings, then restart Lampa:
 
 ```
-https://lariii8866.github.io/larik4k/larik4k.js?v=040
+https://lariii8866.github.io/larik4k/larik4k.js?v=050
 ```
 
 Open **Larik 4K** in the main menu. The open-film catalog uses a built-in snapshot of the completed Wikimedia Commons VP9 transcodes and streams original-host variants without requesting the metadata API at playback time. The first three Blender Foundation open movies were: [Big Buck Bunny](https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm), [Sintel](https://commons.wikimedia.org/wiki/File:Sintel_movie_4K.webm), and [Tears of Steel](https://commons.wikimedia.org/wiki/File:Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm). The expanded catalog now contains 22 items including six with UHD variants. Browse by quality, films, animation, the three Caminandes episodes and historical anime. See [open-catalog-sources.json](open-catalog-sources.json) for each source and its listed presets. The source pages provide credits, licensing and language information. New streams have not yet been device-tested. Modern licensed commercial catalogs are not bundled.
@@ -35,3 +35,12 @@ Run the mocked regression tests with `node larik4k.test.cjs`. These do not simul
 Sintel exposes RU/EN subtitle links via Wikimedia's TimedText endpoint (experimental, may time out on TV). The local SRT test avoids Wikimedia and isolates Lampa subtitle rendering.
 
 - 0.4.0 — expand to 22 open videos, including five new Blender shorts and three archival films; add parallel multi-catalog loading, partial failure handling and combined card search. WikiFlix was not integrated because its metadata service returned HTTP 503 during evaluation. No new streams were played on a TV during this update. SINGULARITY uses the verified 1080p VP9 profile rather than its untested AV1 UHD original.
+
+
+## Home TorrServer library (0.5.0)
+
+Enter the private LAN IPv4 origin of your own server under Settings → Larik 4K → Адрес домашнего TorrServer (for example, `http://192.168.1.131:8090`). In the Larik 4K menu choose “TorrServer — домашняя библиотека”. It lists already-added torrents and allows selecting a video file to play using the server's standard /stream endpoint. The client only sends list/get requests; no tracker search, automatic additions, deletes, or access-control changes. Use this feature with media you have the right to watch.
+
+Compatibility depends on the application's web origin, CORS, HTTP/HTTPS mixed-content policy, server access rules, authentication and the TV decoder. HTTP 401/403 is reported rather than circumvented. The plugin does not store or embed passwords and does not implement automatic authentication; use the authenticated server web interface if required. The server must remain LAN-only. This feature is tested with mocked requests; real LG playback and authentication have not been verified.
+
+- 0.5.0 — optional local TorrServer library, connectivity feedback, video file selection and mocked regression tests. Existing catalog and playback paths are preserved.

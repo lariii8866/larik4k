@@ -1,4 +1,4 @@
-/* Larik 4K 0.4.0 — LG webOS / Lampa online catalog and compatibility tests.
+/* Larik 4K 0.5.0 — LG webOS / Lampa online catalog and compatibility tests.
  * Test videos: synthetic FFmpeg test patterns, hosted with this plugin.
  * No third-party scraping, credentials, DRM changes or root access.
  */
@@ -382,8 +382,105 @@
             });
         });
     }
+    // Read-only library client: only the user's explicitly configured private LAN server.
+    // No public tracker search, automatic additions, proxying, or modification of access rules.
+    function localServer(value) {
+        if (typeof value !== 'string' || !validUrl(value)) return '';
+        try {
+            var u = new URL(value.trim()), ip = u.hostname.split('.');
+            if (ip.length !== 4 || !ip.every(function (n) { return /^[0-9]+$/.test(n) && Number(n) <= 255; })) return '';
+            var a = Number(ip[0]), b = Number(ip[1]);
+            if (!(a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31))) return '';
+            if (u.pathname !== '/' || u.search || u.hash) return '';
+            return u.origin;
+        } catch (e) { return ''; }
+    }
+    function serverRequest(base, body, done) {
+        var id = ++requestId, xhr = new XMLHttpRequest(), finished = false;
+        function finish(err, data) {
+            if (finished) return;
+            finished = true;
+            if (id === requestId) done(err, data);
+        }
+        try {
+            xhr.open('POST', base + '/torrents', true);
+            xhr.timeout = 15000;
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.onload = function () {
+                if (xhr.responseURL && xhr.responseURL !== base + '/torrents') return finish('Неожиданный адрес ответа');
+                if (xhr.status === 401) return finish('HTTP 401: требуется авторизация');
+                if (xhr.status === 403) return finish('HTTP 403: сервер не разрешил запрос');
+                if (xhr.status < 200 || xhr.status >= 300) return finish('HTTP ' + xhr.status);
+                if (xhr.responseText.length > 2000000) return finish('Список слишком большой');
+                try { finish(null, JSON.parse(xhr.responseText)); }
+                catch(e) { finish('Некорректный JSON'); }
+            };
+            xhr.onerror = function () { finish('Сеть / CORS / ограничения приложения'); };
+            xhr.ontimeout = function () { finish('Время ожидания истекло'); };
+            xhr.send(JSON.stringify(body));
+        } catch(e) { finish('Не удалось отправить запрос'); }
+    }
+    function serverHash(s) {
+        return typeof s === 'string' && /^[a-f0-9]{40}$/i.test(s);
+    }
+    function serverFiles(base, hash, status) {
+        if (!serverHash(hash) || !status || !Array.isArray(status.file_stats)) return [];
+        return status.file_stats.slice(0,500).filter(function(f) {
+            return f && typeof f.path === 'string' && /\.(mp4|m4v|mkv|webm|mov|ts|m2ts|avi)$/i.test(f.path) &&
+                typeof f.id === 'number' && isFinite(f.id) && f.id > 0 && f.id % 1 === 0;
+        }).map(function(f) {
+            var name = f.path.split(/[\\/]/).pop();
+            return {title:safeText(name), subtitle:f.length > 0 ? (f.length / 1048576).toFixed(0)+' МБ' : 'Видео',
+                url:base+'/stream/'+encodeURIComponent(name)+'?link='+hash+'&index='+f.id+'&play'};
+        });
+    }
+    function serverLibrary(back, again) {
+        var base = localServer(setting('larik4k_server_url'));
+        if (!base) {
+            notify('Larik 4K: укажите локальный адрес TorrServer в настройках.');
+            again(); return;
+        }
+        notify('TorrServer: подключение…');
+        serverRequest(base,{action:'list'},function(err,data) {
+            if (err || !Array.isArray(data)) {
+                notify('TorrServer: '+(err || 'Неожиданный ответ'));
+                again(); return;
+            }
+            var entries = data.slice(0,300).filter(function(e){return e && serverHash(e.hash);});
+            function showList() {
+                var items = entries.map(function(e){
+                    return {title:safeText(e.title || e.name || 'Видео'), entry:e, subtitle:'Сохранено на вашем сервере'};
+                });
+                items.push({title:'Обновить список', refresh:true});
+                items.push({title:'Назад', back:true});
+                picker('TorrServer — библиотека',items,back,function(item){
+                    if (item.refresh) return serverLibrary(back,again);
+                    if (item.back) return again();
+                    var entry = item.entry, files = serverFiles(base,entry.hash,entry);
+                    function showFiles(list) {
+                        if (!list.length) {
+                            notify('TorrServer: нет доступных видеофайлов. Проверьте метаданные в веб-интерфейсе.');
+                            showList(); return;
+                        }
+                        list.push({title:'Назад',back:true});
+                        picker('Выберите видеофайл',list,back,function(file){
+                            if (file.back) showList(); else play(file,back);
+                        });
+                    }
+                    if (files.length) return showFiles(files);
+                    serverRequest(base,{action:'get',hash:entry.hash},function(error,status){
+                        if(error) {notify('TorrServer: '+error); showList(); return;}
+                        showFiles(serverFiles(base,entry.hash,status));
+                    });
+                });
+            }
+            notify('TorrServer: подключён · записей '+entries.length);
+            showList();
+        });
+    }
     function menu(back, card) {
         back = back || 'menu';
+        ++requestId;
         var items = [
             {title: card ? 'Найти фильм в открытом каталоге' : 'Открытые фильмы — онлайн', action:'open'},
             {title: card ? 'Найти в подключённом каталоге' : 'Подключённый каталог', action:'catalog'},
@@ -391,12 +488,14 @@
             {title: 'Диагностика кодеков', action:'diag'}
         ].concat(DEMOS).concat([{title:'Тест субтитров RU / EN', action:'subtest',
             subtitle:'8 секунд · включите нужную дорожку в плеере'}]);
+        items.push({title:'TorrServer — домашняя библиотека', subtitle:'Видео, уже добавленные на ваш сервер',action:'server'});
         if (card) items.unshift({title:'Найти во всех каталогах', action:'allcatalog'});
         var again = function () { menu(back,card); };
-        picker('Larik 4K · 0.4.0', items, back, function (item) {
+        picker('Larik 4K · 0.5.0', items, back, function (item) {
             if (item.action === 'demo') play(item, back);
             else if (item.action === 'direct') play({title: 'Larik 4K — онлайн', url: setting('larik4k_stream_url')}, back);
             else if (item.action === 'diag') diagnostics(back);
+            else if (item.action === 'server') serverLibrary(back,again);
             else if (item.action === 'subtest') play({title:'Larik 4K — тест субтитров',
                 url:BASE+'larik-test-1080-avc.mp4',
                 subtitles:subtitles([{url:BASE+'larik-test-ru.srt',language:'ru'},{url:BASE+'larik-test-en.srt',language:'en'}])},back);
@@ -427,6 +526,11 @@
                 component: 'larik4k',
                 param: {name: 'larik4k_catalog_url', type: 'input', values: '', default: '', placeholder: 'https://…/catalog.json'},
                 field: {name: 'Адреса JSON-каталогов', description: 'До 5 разрешённых HTTPS-каталогов через пробел или | (CORS)'}
+            });
+            Lampa.SettingsApi.addParam({
+                component:'larik4k',
+                param:{name:'larik4k_server_url',type:'input',values:'',default:'',placeholder:'http://192.168.1.131:8090'},
+                field:{name:'Адрес домашнего TorrServer',description:'Локальный IPv4 и порт, без логина и пароля'}
             });
         }
         var target = $('.menu .menu__list').eq(0);

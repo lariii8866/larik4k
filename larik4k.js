@@ -1,4 +1,4 @@
-/* Larik 4K 0.3.1 — LG webOS / Lampa online catalog and compatibility tests.
+/* Larik 4K 0.4.0 — LG webOS / Lampa online catalog and compatibility tests.
  * Test videos: synthetic FFmpeg test patterns, hosted with this plugin.
  * No third-party scraping, credentials, DRM changes or root access.
  */
@@ -116,7 +116,15 @@
         {"title":"Caminandes: Gran Dillama","year":2013,"aliases":["Caminandes","Каминандес"],"file":"Caminandes,_Gran_Dillama_-_Blender_Foundation.webm","category":"series","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8b/Caminandes%2C_Gran_Dillama_-_Blender_Foundation.webm/Caminandes%2C_Gran_Dillama_-_Blender_Foundation.webm","profiles":[[1080,2.84],[720,1.52],[480,0.868]],"credit":"Blender Foundation","seriesTitle":"Caminandes","season":1,"episode":2},
         {"title":"Caminandes: Llamigos","year":2016,"aliases":["Caminandes","Каминандес"],"file":"Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm","category":"series","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm","profiles":[[1080,2.92],[720,1.55],[480,0.888]],"credit":"Blender Foundation","seriesTitle":"Caminandes","season":1,"episode":3},
         {"title":"Nosferatu","year":1922,"aliases":["Носферату","Носферату. Симфония ужаса"],"file":"Nosferatu_(1922).webm","category":"films","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/7/78/Nosferatu_%281922%29.webm/Nosferatu_%281922%29.webm","profiles":[[1080,3.17],[720,1.44],[480,0.635]],"credit":"F. W. Murnau · Public Domain Mark"},
-        {"title":"Namakura Gatana","year":1917,"aliases":["Тупой меч","Намакура Гатана"],"file":"Kouichi_Jun'ichi_-_Namakura_Gatana_(1917)_-_4-minute_restored_version.webm","category":"anime","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bf/Kouichi_Jun%27ichi_-_Namakura_Gatana_%281917%29_-_4-minute_restored_version.webm/Kouichi_Jun%27ichi_-_Namakura_Gatana_%281917%29_-_4-minute_restored_version.webm","profiles":[[720,1.55],[480,0.857],[360,0.483]],"credit":"Jun’ichi Kōuchi · архивное аниме"}
+        {"title":"Namakura Gatana","year":1917,"aliases":["Тупой меч","Намакура Гатана"],"file":"Kouichi_Jun'ichi_-_Namakura_Gatana_(1917)_-_4-minute_restored_version.webm","category":"anime","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bf/Kouichi_Jun%27ichi_-_Namakura_Gatana_%281917%29_-_4-minute_restored_version.webm/Kouichi_Jun%27ichi_-_Namakura_Gatana_%281917%29_-_4-minute_restored_version.webm","profiles":[[720,1.55],[480,0.857],[360,0.483]],"credit":"Jun’ichi Kōuchi · архивное аниме"},
+        {"title":"Coffee Run","year":2020,"aliases":["За кофе"],"file":"Coffee_Run_-_Blender_Open_Movie-full_movie.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3f/Coffee_Run_-_Blender_Open_Movie-full_movie.webm/Coffee_Run_-_Blender_Open_Movie-full_movie.webm","profiles":[[1080,1.64],[720,1.01],[480,0.643]],"credit":"Blender Foundation"},
+        {"title":"HERO","year":2018,"aliases":["Герой"],"file":"HERO_-_Blender_Open_Movie-full_movie.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a9/HERO_-_Blender_Open_Movie-full_movie.webm/HERO_-_Blender_Open_Movie-full_movie.webm","profiles":[[1080,1.79],[480,0.607]],"credit":"Blender Foundation"},
+        {"title":"Cosmos Laundromat","year":2015,"aliases":["Космическая прачечная"],"file":"Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/3/36/Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm/Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm","profiles":[[1080,3.85],[720,1.85],[480,0.904]],"credit":"Blender Foundation","language":"en"},
+        {"title":"Elephants Dream","year":2006,"aliases":["Мечта слонов","Сон слонов"],"file":"Elephants_Dream_(2006).webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a2/Elephants_Dream_%282006%29.webm/Elephants_Dream_%282006%29.webm","profiles":[[1080,2.65],[720,1.33],[480,0.706]],"credit":"Blender Foundation / Netherlands Media Art Institute","language":"en"},
+        {"title":"SINGULARITY","year":2026,"aliases":["Сингулярность"],"file":"SINGULARITY_-_Blender_Open_Movie-full_movie.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f2/SINGULARITY_-_Blender_Open_Movie-full_movie.webm/SINGULARITY_-_Blender_Open_Movie-full_movie.webm","profiles":[[1080,2.71],[480,0.743]],"credit":"Blender Foundation"},
+        {"title":"From Morn to Midnight","year":1920,"aliases":["С утра до полуночи","Von morgens bis mitternachts"],"file":"Von_morgens_bis_mitternachts_(1920).webm","category":"films","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3f/Von_morgens_bis_mitternachts_%281920%29.webm/Von_morgens_bis_mitternachts_%281920%29.webm","profiles":[[1080,2.43],[720,1.3],[480,0.66]],"credit":"Karlheinz Martin · Public Domain Mark"},
+        {"title":"Man with a Movie Camera","year":1929,"aliases":["Человек с киноаппаратом"],"file":"Man_with_a_Movie_Camera_(1929)_by_Dziga_Vertov.webm","category":"films","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e6/Man_with_a_Movie_Camera_%281929%29_by_Dziga_Vertov.webm/Man_with_a_Movie_Camera_%281929%29_by_Dziga_Vertov.webm","profiles":[[1080,3.16],[720,1.58],[480,0.796]],"credit":"Dziga Vertov · Public Domain"},
+        {"title":"The Cabinet of Dr. Caligari","year":1920,"aliases":["Кабинет доктора Калигари","Das Cabinet des Dr. Caligari"],"file":"The_Cabinet_of_Dr._Caligari_(1920).webm","category":"films","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/8/88/The_Cabinet_of_Dr._Caligari_%281920%29.webm/The_Cabinet_of_Dr._Caligari_%281920%29.webm","profiles":[[1080,2.61],[720,1.27],[480,0.598]],"credit":"Robert Wiene · Public Domain Mark"}
     ];
     var requestId = 0;
     function safeText(s) {
@@ -194,8 +202,8 @@
                 b.width*b.height-a.width*a.height || b.bitrate-a.bitrate;
         });
     }
-    function loadJSON(url, done) {
-        var id = ++requestId, xhr = new XMLHttpRequest(), finished = false;
+    function loadJSON(url, id, done) {
+        var xhr = new XMLHttpRequest(), finished = false;
         function finish(err, data) {
             if (finished) return;
             finished = true;
@@ -327,15 +335,51 @@
             });
         });
     }
-    function externalCatalog(back, card, again) {
-        var url = setting('larik4k_catalog_url');
-        if (!secureUrl(url)) { notify('Укажите HTTPS-адрес JSON-каталога в настройках Larik 4K.'); again(); return; }
-        notify('Загрузка каталога…');
-        loadJSON(url.trim(), function (err,data) {
-            if (err) { notify('Каталог: ' + err); again(); return; }
-            var entries = customEntries(data);
-            if (!entries) { notify('Неверный формат каталога'); again(); return; }
-            showEntries(entries,back,card,again);
+    function catalogUrls() {
+        var seen = {};
+        return String(setting('larik4k_catalog_url') || '').split(/[|\s]+/).filter(function(url) {
+            if (!secureUrl(url) || seen[url]) return false;
+            seen[url] = true; return true;
+        }).slice(0,5);
+    }
+    function mergeEntries(entries) {
+        var groups = {}, out = [];
+        entries.forEach(function(e) {
+            // Keep credited local entries distinct and merge external editions only
+            // when their identity and episode are known.
+            if (e.file || (!e.tmdb_id && (!e.year || !norm(e.title)))) { out.push(e); return; }
+            var identity = e.tmdb_id ? 'id:'+e.tmdb_id : 'name:'+norm(e.title)+':'+e.year;
+            var key = e.type+':'+identity+':'+(e.season||0)+':'+(e.episode||0);
+            if (!groups[key]) {
+                groups[key] = e; out.push(e);
+            } else {
+                groups[key].streams = sortStreams(groups[key].streams.concat(e.streams));
+                groups[key].aliases = groups[key].aliases.concat(e.aliases||[],[e.title]);
+            }
+        });
+        return out;
+    }
+    function externalCatalog(back, card, again, includeOpen) {
+        var urls = catalogUrls(), local = includeOpen ? OPEN : [];
+        var id = ++requestId, pending = urls.length, batches = [], errors = [];
+        if (!pending) {
+            if (includeOpen) return showEntries(local,back,card,again);
+            notify('Укажите HTTPS-адрес JSON-каталога в настройках Larik 4K.'); again(); return;
+        }
+        notify('Загрузка каталогов…');
+        urls.forEach(function(url,i) {
+            loadJSON(url,id,function(err,data) {
+                var entries = !err && customEntries(data);
+                if (!entries) errors.push(err || 'Неверный формат каталога');
+                else batches[i] = entries;
+                if (--pending) return;
+                var all = local.slice();
+                batches.forEach(function(batch) { all = all.concat(batch); });
+                var matched = all.filter(function(e) { return match(e,card); });
+                if (!matched.length && errors.length) { notify('Каталог: '+errors[0]); again(); return; }
+                if (errors.length) notify('Не удалось загрузить каталогов: '+errors.length+' из '+urls.length);
+                showEntries(mergeEntries(matched),back,card,again);
+            });
         });
     }
     function menu(back, card) {
@@ -347,8 +391,9 @@
             {title: 'Диагностика кодеков', action:'diag'}
         ].concat(DEMOS).concat([{title:'Тест субтитров RU / EN', action:'subtest',
             subtitle:'8 секунд · включите нужную дорожку в плеере'}]);
+        if (card) items.unshift({title:'Найти во всех каталогах', action:'allcatalog'});
         var again = function () { menu(back,card); };
-        picker('Larik 4K · 0.3.1', items, back, function (item) {
+        picker('Larik 4K · 0.4.0', items, back, function (item) {
             if (item.action === 'demo') play(item, back);
             else if (item.action === 'direct') play({title: 'Larik 4K — онлайн', url: setting('larik4k_stream_url')}, back);
             else if (item.action === 'diag') diagnostics(back);
@@ -357,6 +402,7 @@
                 subtitles:subtitles([{url:BASE+'larik-test-ru.srt',language:'ru'},{url:BASE+'larik-test-en.srt',language:'en'}])},back);
             else if (item.action === 'open') openCatalog(back,card,again);
             else if (item.action === 'catalog') externalCatalog(back,card,again);
+            else if (item.action === 'allcatalog') externalCatalog(back,card,again,true);
             else restore(back);
         });
     }
@@ -380,7 +426,7 @@
             Lampa.SettingsApi.addParam({
                 component: 'larik4k',
                 param: {name: 'larik4k_catalog_url', type: 'input', values: '', default: '', placeholder: 'https://…/catalog.json'},
-                field: {name: 'Адрес JSON-каталога', description: 'Ваш разрешённый каталог видео (HTTPS, CORS)'}
+                field: {name: 'Адреса JSON-каталогов', description: 'До 5 разрешённых HTTPS-каталогов через пробел или | (CORS)'}
             });
         }
         var target = $('.menu .menu__list').eq(0);

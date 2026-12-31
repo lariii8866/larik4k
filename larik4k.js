@@ -1,4 +1,4 @@
-/* Larik 4K 0.1.3 — LG webOS / Lampa compatibility prototype.
+/* Larik 4K 0.2.0 — LG webOS / Lampa online catalog and compatibility tests.
  * Test videos: synthetic FFmpeg test patterns, hosted with this plugin.
  * No third-party scraping, credentials, DRM changes or root access.
  */
@@ -97,15 +97,191 @@
             {title: 'Назад'}
         ], back, function () { menu(back); });
     }
-    function menu(back) {
+    // The open catalog uses metadata only; media is played from its original host.
+    var OPEN = [
+        {title: 'Big Buck Bunny', year: 2008, aliases: ['Большой Бак Банни', 'Большой кролик Бак'], file: 'Big Buck Bunny 4K.webm'},
+        {title: 'Sintel', year: 2010, aliases: ['Синтел'], file: 'Sintel movie 4K.webm'},
+        {title: 'Tears of Steel', year: 2012, aliases: ['Слёзы стали', 'Слезы стали'], file: 'Tears of Steel in 4k - Official Blender Foundation release.webm'}
+    ];
+    var requestId = 0;
+    function safeText(s) {
+        return String(s == null ? '' : s).slice(0, 180).replace(/[&<>"']/g, function (c) {
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+        });
+    }
+    function norm(s) {
+        return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim();
+    }
+    function codec(s) {
+        s = String(s || '').toLowerCase();
+        if (/hevc|h[. ]?265|hvc1|hev1/.test(s)) return 'HEVC';
+        if (/avc|h[. ]?264|avc1/.test(s)) return 'AVC';
+        if (/vp0?9/.test(s)) return 'VP9';
+        if (/av01|av1/.test(s)) return 'AV1';
+        return '';
+    }
+    function number(s) {
+        var n = Number(s);
+        return isFinite(n) && n > 0 ? n : 0;
+    }
+    function secureUrl(s) { return validUrl(s) && /^https:/i.test(s.trim()); }
+    function quality(w, h) {
+        if (w >= 3840 || h >= 2160) return 4;
+        if (w >= 2560 || h >= 1440) return 3;
+        if (w >= 1920 || h >= 1080) return 2;
+        if (w >= 1280 || h >= 720) return 1;
+        return 0;
+    }
+    function stream(s) {
+        if (!s || !secureUrl(s.url)) return null;
+        var w = number(s.width), h = number(s.height), c = codec(s.codec || s.type);
+        if (w > 4096 || h > 2160) return null;
+        var rate = number(s.bitrate), fps = number(s.fps);
+        if (rate > (c === 'HEVC' ? 60000000 : 50000000)) return null;
+        if (fps > (c === 'AVC' && quality(w,h) === 4 ? 30 : 60)) return null;
+        return {url: s.url.trim(), width: w, height: h, codec: c, bitrate: rate, fps: fps,
+            hdr: s.hdr === true, language: typeof s.language === 'string' ? s.language : '',
+            tier: quality(w,h)};
+    }
+    function sortStreams(list) {
+        var rank = {HEVC: 4, AVC: 3, VP9: 2, AV1: 1}, used = {};
+        return list.filter(function (s) {
+            if (!s || used[s.url]) return false;
+            used[s.url] = true; return true;
+        }).sort(function (a,b) {
+            return b.tier-a.tier || (rank[b.codec] || 0)-(rank[a.codec] || 0) ||
+                b.width*b.height-a.width*a.height || b.bitrate-a.bitrate;
+        });
+    }
+    function loadJSON(url, done) {
+        var id = ++requestId, xhr = new XMLHttpRequest(), finished = false;
+        function finish(err, data) {
+            if (finished) return;
+            finished = true;
+            if (id === requestId) done(err, data);
+        }
+        try {
+            xhr.open('GET', url, true);
+            xhr.timeout = 12000;
+            xhr.onload = function () {
+                if (xhr.status < 200 || xhr.status >= 300) return finish('HTTP ' + xhr.status);
+                if (xhr.responseText.length > 2000000) return finish('Каталог слишком большой');
+                try { finish(null, JSON.parse(xhr.responseText)); }
+                catch (e) { finish('Некорректный JSON'); }
+            };
+            xhr.onerror = function () { finish('Сеть / CORS'); };
+            xhr.ontimeout = function () { finish('Время ожидания истекло'); };
+            xhr.send();
+        } catch (e) { finish('Не удалось отправить запрос'); }
+    }
+    function match(entry, card) {
+        if (!card) return true;
+        var year = String(card.release_date || card.first_air_date || '').slice(0,4);
+        var tv = !!(card.name && !card.title) || !!card.first_air_date || card.media_type === 'tv';
+        if ((entry.type === 'tv') !== tv) return false;
+        if (entry.tmdb_id && card.id) return String(entry.tmdb_id) === String(card.id);
+        if (year && entry.year && String(entry.year) !== year) return false;
+        var names = [entry.title].concat(entry.aliases || []).map(norm);
+        return [card.title, card.original_title, card.name, card.original_name].some(function (n) {
+            return !!norm(n) && names.indexOf(norm(n)) !== -1;
+        });
+    }
+    function customEntries(data) {
+        if (!data || !Array.isArray(data.entries)) return null;
+        return data.entries.slice(0, 300).filter(function (e) {
+            return e && typeof e.title === 'string' && e.title.trim() && Array.isArray(e.streams);
+        }).map(function (e) {
+            return {title:e.title, aliases:Array.isArray(e.aliases) ? e.aliases.slice(0,12) : [],
+                year:number(e.year), type:e.type === 'tv' ? 'tv' : 'movie', tmdb_id:number(e.tmdb_id),
+                season:number(e.season), episode:number(e.episode),
+                streams:sortStreams(e.streams.slice(0,30).map(stream))};
+        }).filter(function (e) { return e.streams.length; });
+    }
+    function displayTitle(e) {
+        return safeText(e.title) + (e.year ? ' (' + e.year + ')' : '') +
+            (e.season && e.episode ? ' · Сезон ' + e.season + ', серия ' + e.episode : '');
+    }
+    function showStreams(entry, streams, back, again) {
+        streams = sortStreams(streams);
+        if (!streams.length) { notify('Нет совместимых видеопотоков'); again(); return; }
+        var items = streams.map(function (s) {
+            return {title: ['Видео','HD','Full HD','QHD','4K'][s.tier] + ' · ' + (s.codec || 'кодек не указан') +
+                (s.width && s.height ? ' · ' + s.width + '×' + s.height : '') + (s.hdr ? ' · HDR (заявлено)' : ''),
+                subtitle: (s.bitrate ? (s.bitrate/1000000).toFixed(1) + ' Мбит/с · ' : '') +
+                    (s.language ? safeText(s.language) + ' · ' : '') + 'Выберите другой поток при ошибке', data:s};
+        });
+        items.push({title:'Назад к списку', back:true});
+        picker(displayTitle(entry), items, back, function (item) {
+            if (item.back) again();
+            else play({url:item.data.url, title:displayTitle(entry)}, back);
+        });
+    }
+    function commonsStreams(data) {
+        var pages = data && data.query && data.query.pages, result = [];
+        if (!pages) return result;
+        Object.keys(pages).forEach(function (key) {
+            var info = pages[key].videoinfo && pages[key].videoinfo[0];
+            var derivatives = info && info.derivatives;
+            if (!derivatives) return;
+            Object.keys(derivatives).forEach(function (k) {
+                var d = derivatives[k];
+                if (!d || typeof d.src !== 'string' || typeof d.type !== 'string' ||
+                    !/^https:\/\/upload\.wikimedia\.org\//i.test(d.src) ||
+                    !/^video\/(webm|mp4)(;|$)/i.test(d.type) || !codec(d.type)) return;
+                // Avoid oversized originals and unsupported 8K streams.
+                var s = stream({url:d.src, width:d.width, height:d.height, type:d.type,
+                    bitrate:d.bandwidth, fps:d.framerate});
+                if (s && s.width && s.height) result.push(s);
+            });
+        });
+        return sortStreams(result);
+    }
+    function chooseEntry(entry, back, again) {
+        if (!entry.file) return showStreams(entry, entry.streams, back, again);
+        notify('Загрузка вариантов качества…');
+        loadJSON('https://commons.wikimedia.org/w/api.php?action=query&prop=videoinfo&viprop=derivatives&format=json&origin=*&titles=' +
+            encodeURIComponent('File:' + entry.file), function (err, data) {
+            if (err) { notify('Wikimedia: ' + err); again(); return; }
+            showStreams(entry, commonsStreams(data), back, again);
+        });
+    }
+    function showEntries(entries, back, card, again) {
+        var matched = entries.filter(function (e) { return match(e,card); });
+        if (!matched.length) {
+            notify('В подключённом каталоге нет совпадения с карточкой.');
+            again(); return;
+        }
+        picker(card ? 'Larik 4K — найдено' : 'Larik 4K — каталог', matched.map(function (e) {
+            return {title:displayTitle(e), subtitle:e.file ? 'Blender Foundation · Wikimedia Commons · открытый фильм' :
+                'Подключённый каталог · ' + e.streams.length + ' поток(а)', entry:e};
+        }), back, function (item) { chooseEntry(item.entry,back,function () { showEntries(entries,back,card,again); }); });
+    }
+    function externalCatalog(back, card, again) {
+        var url = setting('larik4k_catalog_url');
+        if (!secureUrl(url)) { notify('Укажите HTTPS-адрес JSON-каталога в настройках Larik 4K.'); again(); return; }
+        notify('Загрузка каталога…');
+        loadJSON(url.trim(), function (err,data) {
+            if (err) { notify('Каталог: ' + err); again(); return; }
+            var entries = customEntries(data);
+            if (!entries) { notify('Неверный формат каталога'); again(); return; }
+            showEntries(entries,back,card,again);
+        });
+    }
+    function menu(back, card) {
         back = back || 'menu';
-        picker('Larik 4K · 0.1.3', DEMOS.concat([
-            {title: 'Смотреть по своему адресу', subtitle: 'MP4 / HLS из настроек Larik 4K', action: 'direct'},
-            {title: 'Диагностика кодеков', action: 'diag'}
-        ]), back, function (item) {
+        var items = [
+            {title: card ? 'Найти фильм в открытом каталоге' : 'Открытые фильмы — онлайн', action:'open'},
+            {title: card ? 'Найти в подключённом каталоге' : 'Подключённый каталог', action:'catalog'},
+            {title: 'Смотреть по своему адресу', subtitle: 'MP4 / HLS из настроек Larik 4K', action:'direct'},
+            {title: 'Диагностика кодеков', action:'diag'}
+        ].concat(DEMOS);
+        var again = function () { menu(back,card); };
+        picker('Larik 4K · 0.2.0', items, back, function (item) {
             if (item.action === 'demo') play(item, back);
             else if (item.action === 'direct') play({title: 'Larik 4K — онлайн', url: setting('larik4k_stream_url')}, back);
             else if (item.action === 'diag') diagnostics(back);
+            else if (item.action === 'open') showEntries(OPEN,back,card,again);
+            else if (item.action === 'catalog') externalCatalog(back,card,again);
             else restore(back);
         });
     }
@@ -126,6 +302,11 @@
                 param: {name: 'larik4k_stream_url', type: 'input', values: '', default: '', placeholder: 'https://…'},
                 field: {name: 'Адрес вашего видеопотока', description: 'Прямая разрешённая ссылка MP4 или HLS (.m3u8)'}
             });
+            Lampa.SettingsApi.addParam({
+                component: 'larik4k',
+                param: {name: 'larik4k_catalog_url', type: 'input', values: '', default: '', placeholder: 'https://…/catalog.json'},
+                field: {name: 'Адрес JSON-каталога', description: 'Ваш разрешённый каталог видео (HTTPS, CORS)'}
+            });
         }
         var target = $('.menu .menu__list').eq(0);
         if (target.length && !target.find('.larik4k-menu').length) {
@@ -140,7 +321,15 @@
             var buttons = holder.find('.full-start-new__buttons, .full-start__buttons').first();
             if (!buttons.length) return;
             var button = $('<div class="full-start__button selector larik4k-card"><span>Larik 4K</span></div>');
-            button.on('hover:enter', function () { menu('content'); });
+            var card = (e.data && e.data.movie) || (e.object && e.object.movie) ||
+                (e.object.activity && e.object.activity.movie);
+            button.on('hover:enter', function () {
+                if (!card || !(card.title || card.name)) {
+                    notify('Карточка недоступна: открываю общий каталог.');
+                    menu('content'); return;
+                }
+                menu('content',card);
+            });
             buttons.append(button);
         });
     }

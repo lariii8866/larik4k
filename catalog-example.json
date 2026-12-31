@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "title": "My licensed movie",
+      "year": 2026,
+      "type": "movie",
+      "aliases": ["Мой фильм"],
+      "streams": [
+        {"url": "https://example.com/replace-with-your-4k.mp4", "width": 3840, "height": 2160, "codec": "HEVC", "bitrate": 25000000, "fps": 24, "hdr": false, "language": "ru"},
+        {"url": "https://example.com/replace-with-your-1080.mp4", "width": 1920, "height": 1080, "codec": "AVC", "bitrate": 8000000, "fps": 24}
+      ]
+    },
+    {
+      "title": "My licensed series",
+      "type": "tv",
+      "year": 2026,
+      "season": 1,
+      "episode": 1,
+      "streams": [
+        {"url": "https://example.com/replace-with-your-episode.m3u8", "width": 1920, "height": 1080, "codec": "AVC"}
+      ]
+    }
+  ]
+}

@@ -1,2 +1,27 @@
-# larik4k
-Larik 4K — experimental Lampa extension for LG webOS.
+# Larik 4K
+
+Lampa plugin for LG webOS TV, developed for LG 55UQ75006LF (webOS 22). No root changes are required.
+
+## Installation
+
+Add the following URL in Lampa's plugin settings, then restart Lampa:
+
+```
+https://lariii8866.github.io/larik4k/larik4k.js?v=020
+```
+
+Open **Larik 4K** in the main menu. The open-film catalog uses Wikimedia Commons metadata and streams original-host variants. It includes three Blender Foundation open movies: [Big Buck Bunny](https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm), [Sintel](https://commons.wikimedia.org/wiki/File:Sintel_movie_4K.webm), and [Tears of Steel](https://commons.wikimedia.org/wiki/File:Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm). See the linked source pages for credits, licensing and language information.
+
+The custom JSON catalog supports authorized movie and episode streams. Configure its HTTPS URL in Settings → Larik 4K. See [catalog-example.json](catalog-example.json) for the format. The server must permit CORS requests from the app. Entries match movie cards by TMDB ID when available, otherwise by normalized title and year. Stream links must be directly playable HTTPS URLs. Quality labels reflect declared metadata, not proof of actual decoder output. The highest resolution tier is listed first, with HEVC preferred within each tier. Choose a lower-quality variant manually if playback fails. The player runs without modifying DRM or accessing paid sources.
+
+## Verification
+
+Three synthetic silent clips (1080p AVC, 2160p AVC and 2160p HEVC) were successfully opened on the target TV by its owner. The new external catalog and long-duration playback still require device verification.
+Run the mocked regression tests with `node larik4k.test.cjs`. These do not simulate the TV decoder or contact external hosts.
+
+## Changelog
+
+- 0.1.1 — fixed plugin detection; received HTTP/status 200 in Lampa.
+- 0.1.2 — fixed undefined values in the settings input parameter.
+- 0.1.3 — replaced unreliable external test URL with self-hosted synthetic clips; all three opened on the target TV.
+- 0.2.0 — open-film catalog, authorized JSON catalog, card matching, quality and codec ordering, error handling and regression tests.

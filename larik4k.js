@@ -1,4 +1,4 @@
-/* Larik 4K 0.1.1 — LG webOS / Lampa compatibility prototype.
+/* Larik 4K 0.1.2 — LG webOS / Lampa compatibility prototype.
  * Test film: Big Buck Bunny, (c) 2008 Blender Foundation, CC BY 3.0.
  * Source: https://peach.blender.org/download/
  * No third-party scraping, credentials, DRM changes or root access.
@@ -98,7 +98,7 @@
     }
     function menu(back) {
         back = back || 'menu';
-        picker('Larik 4K · 0.1.1', [
+        picker('Larik 4K · 0.1.2', [
             {title: 'Тест 4K — Big Buck Bunny', subtitle: 'Открытый фильм Blender Foundation · 2160p', action: 'demo'},
             {title: 'Смотреть по своему адресу', subtitle: 'MP4 / HLS из настроек Larik 4K', action: 'direct'},
             {title: 'Диагностика кодеков', action: 'diag'}
@@ -123,7 +123,7 @@
             });
             Lampa.SettingsApi.addParam({
                 component: 'larik4k',
-                param: {name: 'larik4k_stream_url', type: 'input', default: '', placeholder: 'https://…'},
+                param: {name: 'larik4k_stream_url', type: 'input', values: '', default: '', placeholder: 'https://…'},
                 field: {name: 'Адрес вашего видеопотока', description: 'Прямая разрешённая ссылка MP4 или HLS (.m3u8)'}
             });
         }

@@ -1,6 +1,5 @@
-/* Larik 4K 0.1.2 — LG webOS / Lampa compatibility prototype.
- * Test film: Big Buck Bunny, (c) 2008 Blender Foundation, CC BY 3.0.
- * Source: https://peach.blender.org/download/
+/* Larik 4K 0.1.3 — LG webOS / Lampa compatibility prototype.
+ * Test videos: synthetic FFmpeg test patterns, hosted with this plugin.
  * No third-party scraping, credentials, DRM changes or root access.
  */
 (function () {
@@ -10,10 +9,12 @@
     window.larik4k_boot = true;
     var Lampa = window.Lampa, $ = window.jQuery || window.$;
     var initialized = false, watchTimer = null;
-    var DEMO = {
-        title: 'Big Buck Bunny — тест 2160p',
-        url: 'https://download.blender.org/demo/movies/BBB/bbb_sunflower_2160p_30fps_normal.mp4'
-    };
+    var BASE = 'https://lariii8866.github.io/larik4k/';
+    var DEMOS = [
+        {title: 'Тест 4K — HEVC (H.265)', url: BASE + 'larik-test-2160-hevc.mp4', subtitle: '3840×2160 · 24 FPS · MP4 · 8 сек.', action: 'demo'},
+        {title: 'Контроль Full HD — AVC (H.264)', url: BASE + 'larik-test-1080-avc.mp4', subtitle: '1920×1080 · 24 FPS · MP4 · 8 сек.', action: 'demo'},
+        {title: 'Тест 4K — AVC (H.264)', url: BASE + 'larik-test-2160-avc.mp4', subtitle: '3840×2160 · 24 FPS · MP4 · 8 сек.', action: 'demo'}
+    ];
     function notify(s) {
         if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show(s);
         else console.log('[Larik4K] ' + s);
@@ -55,7 +56,7 @@
                 v = videos[i];
                 if (v.currentSrc !== url && v.src !== url) continue;
                 if (v.error) {
-                    notify('Larik 4K: ошибка видео. Проверьте адрес и кодек.');
+                    notify('Larik 4K: ошибка видео ' + v.error.code + '. Проверьте адрес и кодек.');
                     stopMonitor(); return;
                 }
                 if (!v.videoWidth || !v.videoHeight || v.paused) continue;
@@ -98,12 +99,11 @@
     }
     function menu(back) {
         back = back || 'menu';
-        picker('Larik 4K · 0.1.2', [
-            {title: 'Тест 4K — Big Buck Bunny', subtitle: 'Открытый фильм Blender Foundation · 2160p', action: 'demo'},
+        picker('Larik 4K · 0.1.3', DEMOS.concat([
             {title: 'Смотреть по своему адресу', subtitle: 'MP4 / HLS из настроек Larik 4K', action: 'direct'},
             {title: 'Диагностика кодеков', action: 'diag'}
-        ], back, function (item) {
-            if (item.action === 'demo') play(DEMO, back);
+        ]), back, function (item) {
+            if (item.action === 'demo') play(item, back);
             else if (item.action === 'direct') play({title: 'Larik 4K — онлайн', url: setting('larik4k_stream_url')}, back);
             else if (item.action === 'diag') diagnostics(back);
             else restore(back);

@@ -7,10 +7,10 @@ Lampa plugin for LG webOS TV, developed for LG 55UQ75006LF (webOS 22). No root c
 Add the following URL in Lampa's plugin settings, then restart Lampa:
 
 ```
-https://lariii8866.github.io/larik4k/larik4k.js?v=021
+https://lariii8866.github.io/larik4k/larik4k.js?v=030
 ```
 
-Open **Larik 4K** in the main menu. The open-film catalog uses a built-in snapshot of the completed Wikimedia Commons VP9 transcodes and streams original-host variants without requesting the metadata API at playback time. It includes three Blender Foundation open movies: [Big Buck Bunny](https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm), [Sintel](https://commons.wikimedia.org/wiki/File:Sintel_movie_4K.webm), and [Tears of Steel](https://commons.wikimedia.org/wiki/File:Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm). See the linked source pages for credits, licensing and language information.
+Open **Larik 4K** in the main menu. The open-film catalog uses a built-in snapshot of the completed Wikimedia Commons VP9 transcodes and streams original-host variants without requesting the metadata API at playback time. The first three Blender Foundation open movies were: [Big Buck Bunny](https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm), [Sintel](https://commons.wikimedia.org/wiki/File:Sintel_movie_4K.webm), and [Tears of Steel](https://commons.wikimedia.org/wiki/File:Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm). The expanded catalog now contains 14 items including six with UHD variants. Browse by quality, films, animation, the three Caminandes episodes and historical anime. See [open-catalog-sources.json](open-catalog-sources.json) for each source and its listed presets. The source pages provide credits, licensing and language information. New streams have not yet been device-tested. Modern licensed commercial catalogs are not bundled.
 
 The custom JSON catalog supports authorized movie and episode streams. Configure its HTTPS URL in Settings → Larik 4K. See [catalog-example.json](catalog-example.json) for the format. The server must permit CORS requests from the app. Entries match movie cards by TMDB ID when available, otherwise by normalized title and year. Stream links must be directly playable HTTPS URLs. Quality labels reflect declared metadata, not proof of actual decoder output. The highest resolution tier is listed first, with HEVC preferred within each tier. Choose a lower-quality variant manually if playback fails. The player runs without modifying DRM or accessing paid sources.
 
@@ -27,3 +27,5 @@ Run the mocked regression tests with `node larik4k.test.cjs`. These do not simul
 - 0.2.0 — open-film catalog, authorized JSON catalog, card matching, quality and codec ordering, error handling and regression tests.
 
 - 0.2.1 — fixed the metadata timeout reported on the target TV by moving the open-film quality list into the plugin. Direct stream availability, WebM audio and playback on the target TV still need verification.
+
+- 0.3.0 — expand the open catalog to 14 items, add six category filters, three Caminandes episodes, and a source manifest. Keep existing playback and manual quality selection unchanged.

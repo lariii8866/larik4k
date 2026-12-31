@@ -1,4 +1,4 @@
-/* Larik 4K 0.2.1 — LG webOS / Lampa online catalog and compatibility tests.
+/* Larik 4K 0.3.0 — LG webOS / Lampa online catalog and compatibility tests.
  * Test videos: synthetic FFmpeg test patterns, hosted with this plugin.
  * No third-party scraping, credentials, DRM changes or root access.
  */
@@ -101,9 +101,20 @@
     // URLs use the documented Wikimedia hash-directory and transcode naming scheme.
     // No API request is needed to display the built-in quality list.
     var OPEN = [
-        {title: 'Big Buck Bunny', year: 2008, aliases: ['Большой Бак Банни', 'Большой кролик Бак'], file: 'Big_Buck_Bunny_4K.webm', base: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm', rates: [16.45, 7.94, 3.79, 2.12]},
-        {title: 'Sintel', year: 2010, aliases: ['Синтел'], file: 'Sintel_movie_4K.webm', base: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f1/Sintel_movie_4K.webm/Sintel_movie_4K.webm', rates: [10.28, 5.09, 2.28, 1.13]},
-        {title: 'Tears of Steel', year: 2012, aliases: ['Слёзы стали', 'Слезы стали'], file: 'Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm', base: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/1/10/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm', rates: [12.76, 6.93, 3.38, 1.73]}
+        {"title":"Big Buck Bunny","year":2008,"aliases":["Большой Бак Банни","Большой кролик Бак"],"file":"Big_Buck_Bunny_4K.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm","profiles":[[2160,16.45],[1440,7.94],[1080,3.79],[720,2.12]],"credit":"Blender Foundation"},
+        {"title":"Sintel","year":2010,"aliases":["Синтел"],"file":"Sintel_movie_4K.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f1/Sintel_movie_4K.webm/Sintel_movie_4K.webm","profiles":[[2160,10.28],[1440,5.09],[1080,2.28],[720,1.13]],"credit":"Blender Foundation"},
+        {"title":"Tears of Steel","year":2012,"aliases":["Слёзы стали","Слезы стали"],"file":"Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm","category":"films","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/1/10/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm","profiles":[[2160,12.76],[1440,6.93],[1080,3.38],[720,1.73]],"credit":"Blender Foundation"},
+        {"title":"Charge","year":2022,"aliases":["Заряд"],"file":"Charge_-_Blender_Open_Movie-full_movie.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7a/Charge_-_Blender_Open_Movie-full_movie.webm/Charge_-_Blender_Open_Movie-full_movie.webm","profiles":[[2160,5.57],[1440,3.18],[1080,1.71],[720,0.934]],"credit":"Blender Foundation"},
+        {"title":"The Daily Dweebs","year":2017,"aliases":[],"file":"The_Daily_Dweebs_-_Blender_Open_Movie-full_movie.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b2/The_Daily_Dweebs_-_Blender_Open_Movie-full_movie.webm/The_Daily_Dweebs_-_Blender_Open_Movie-full_movie.webm","profiles":[[2160,4.18],[1440,2.32],[1080,1.26],[720,0.736]],"credit":"Blender Foundation"},
+        {"title":"Glass Half","year":2015,"aliases":[],"file":"Glass_Half_-_Blender_Open_Movie-full_movie.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/0/02/Glass_Half_-_Blender_Open_Movie-full_movie.webm/Glass_Half_-_Blender_Open_Movie-full_movie.webm","profiles":[[1080,2.12],[480,0.701]],"credit":"Blender Foundation","original":[3840,2160],"originalUrl":"https://upload.wikimedia.org/wikipedia/commons/0/02/Glass_Half_-_Blender_Open_Movie-full_movie.webm"},
+        {"title":"WING IT!","year":2023,"aliases":[],"file":"WING_IT!_-_Blender_Open_Movie-full_movie.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/3/38/WING_IT%21_-_Blender_Open_Movie-full_movie.webm/WING_IT%21_-_Blender_Open_Movie-full_movie.webm","profiles":[[1080,1.8],[720,1.09],[480,0.661]],"credit":"Blender Foundation"},
+        {"title":"Sprite Fright","year":2021,"aliases":[],"file":"Sprite_Fright_-_Open_Movie_by_Blender_Studio.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/7/74/Sprite_Fright_-_Open_Movie_by_Blender_Studio.webm/Sprite_Fright_-_Open_Movie_by_Blender_Studio.webm","profiles":[[1080,1.56],[720,0.944],[480,0.596]],"credit":"Blender Foundation"},
+        {"title":"Spring","year":2019,"aliases":["Весна"],"file":"Spring_-_Blender_Open_Movie.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a5/Spring_-_Blender_Open_Movie.webm/Spring_-_Blender_Open_Movie.webm","profiles":[[1080,1.65],[720,0.928],[480,0.571]],"credit":"Blender Foundation"},
+        {"title":"Caminandes: Llama Drama","year":2013,"aliases":["Caminandes","Каминандес"],"file":"Caminandes-_Llama_Drama_-_Short_Movie.ogv","category":"series","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d0/Caminandes-_Llama_Drama_-_Short_Movie.ogv/Caminandes-_Llama_Drama_-_Short_Movie.ogv","profiles":[[1080,1.44],[720,0.724],[480,0.423]],"credit":"Blender Foundation","seriesTitle":"Caminandes","season":1,"episode":1},
+        {"title":"Caminandes: Gran Dillama","year":2013,"aliases":["Caminandes","Каминандес"],"file":"Caminandes,_Gran_Dillama_-_Blender_Foundation.webm","category":"series","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8b/Caminandes%2C_Gran_Dillama_-_Blender_Foundation.webm/Caminandes%2C_Gran_Dillama_-_Blender_Foundation.webm","profiles":[[1080,2.84],[720,1.52],[480,0.868]],"credit":"Blender Foundation","seriesTitle":"Caminandes","season":1,"episode":2},
+        {"title":"Caminandes: Llamigos","year":2016,"aliases":["Caminandes","Каминандес"],"file":"Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm","category":"series","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm","profiles":[[1080,2.92],[720,1.55],[480,0.888]],"credit":"Blender Foundation","seriesTitle":"Caminandes","season":1,"episode":3},
+        {"title":"Nosferatu","year":1922,"aliases":["Носферату","Носферату. Симфония ужаса"],"file":"Nosferatu_(1922).webm","category":"films","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/7/78/Nosferatu_%281922%29.webm/Nosferatu_%281922%29.webm","profiles":[[1080,3.17],[720,1.44],[480,0.635]],"credit":"F. W. Murnau · Public Domain Mark"},
+        {"title":"Namakura Gatana","year":1917,"aliases":["Тупой меч","Намакура Гатана"],"file":"Kouichi_Jun'ichi_-_Namakura_Gatana_(1917)_-_4-minute_restored_version.webm","category":"anime","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bf/Kouichi_Jun%27ichi_-_Namakura_Gatana_%281917%29_-_4-minute_restored_version.webm/Kouichi_Jun%27ichi_-_Namakura_Gatana_%281917%29_-_4-minute_restored_version.webm","profiles":[[720,1.55],[480,0.857],[360,0.483]],"credit":"Jun’ichi Kōuchi · архивное аниме"}
     ];
     var requestId = 0;
     function safeText(s) {
@@ -180,10 +191,10 @@
         if (!card) return true;
         var year = String(card.release_date || card.first_air_date || '').slice(0,4);
         var tv = !!(card.name && !card.title) || !!card.first_air_date || card.media_type === 'tv';
-        if ((entry.type === 'tv') !== tv) return false;
+        if ((entry.type === 'tv') !== tv && !(tv && entry.seriesTitle)) return false;
         if (entry.tmdb_id && card.id) return String(entry.tmdb_id) === String(card.id);
-        if (year && entry.year && String(entry.year) !== year) return false;
-        var names = [entry.title].concat(entry.aliases || []).map(norm);
+        if (year && entry.year && String(entry.year) !== year && !(tv && entry.seriesTitle)) return false;
+        var names = [entry.title, entry.seriesTitle].concat(entry.aliases || []).map(norm);
         return [card.title, card.original_title, card.name, card.original_name].some(function (n) {
             return !!norm(n) && names.indexOf(norm(n)) !== -1;
         });
@@ -220,12 +231,14 @@
     }
     function chooseEntry(entry, back, again) {
         if (!entry.file) return showStreams(entry, entry.streams, back, again);
-        var presets = [2160,1440,1080,720];
-        var streams = presets.map(function (p,i) {
-            // The preset identifies a resolution class, not exact frame dimensions.
-            return {url:entry.base+'.'+p+'p.vp9.webm', codec:'VP9', tier:4-i,
-                width:0, height:0, bitrate:Math.round(entry.rates[i]*1000000), nominal:p};
+        var streams = entry.profiles.map(function (profile) {
+            var p = profile[0];
+            return {url:entry.base+'.'+p+'p.vp9.webm', codec:'VP9', tier:quality(0,p),
+                width:0, height:0, bitrate:Math.round(profile[1]*1000000), nominal:p};
         });
+        if (entry.originalUrl && entry.original) streams.push(stream({
+            url:entry.originalUrl, codec:'VP9', width:entry.original[0], height:entry.original[1]
+        }));
         showStreams(entry,streams,back,again);
     }
     function showEntries(entries, back, card, again) {
@@ -234,10 +247,37 @@
             notify('В подключённом каталоге нет совпадения с карточкой.');
             again(); return;
         }
-        picker(card ? 'Larik 4K — найдено' : 'Larik 4K — каталог', matched.map(function (e) {
-            return {title:displayTitle(e), subtitle:e.file ? 'Blender Foundation · Wikimedia Commons · открытый фильм' :
+        var listed = matched.map(function (e) {
+            return {title:displayTitle(e), subtitle:e.file ? ((e.original || e.profiles[0][0] === 2160) ? '4K · ' : '') + safeText(e.credit) + ' · Wikimedia Commons' :
                 'Подключённый каталог · ' + e.streams.length + ' поток(а)', entry:e};
-        }), back, function (item) { chooseEntry(item.entry,back,function () { showEntries(entries,back,card,again); }); });
+        });
+        if (!card) listed.push({title:'Назад', back:true});
+        picker(card ? 'Larik 4K — найдено' : 'Larik 4K — каталог', listed, back, function (item) {
+            if (item.back) { again(); return; }
+            chooseEntry(item.entry,back,function () { showEntries(entries,back,card,again); });
+        });
+    }
+    function openCatalog(back, card, again) {
+        if (card) return showEntries(OPEN,back,card,again);
+        var categories = [
+            {title:'Все видео', key:'all'},
+            {title:'4K', key:'uhd'},
+            {title:'Фильмы', key:'films'},
+            {title:'Мультфильмы', key:'animation'},
+            {title:'Мультсериалы', key:'series'},
+            {title:'Аниме — архив', key:'anime'}
+        ];
+        function matches(e,key) {
+            return key === 'all' || (key === 'uhd' ? !!e.original || e.profiles[0][0] === 2160 : e.category === key);
+        }
+        categories.forEach(function (c) {
+            c.subtitle = OPEN.filter(function(e) { return matches(e,c.key); }).length + ' видео';
+        });
+        picker('Открытый каталог', categories,back,function (item) {
+            showEntries(OPEN.filter(function(e) { return matches(e,item.key); }),back,null,function () {
+                openCatalog(back,null,again);
+            });
+        });
     }
     function externalCatalog(back, card, again) {
         var url = setting('larik4k_catalog_url');
@@ -259,11 +299,11 @@
             {title: 'Диагностика кодеков', action:'diag'}
         ].concat(DEMOS);
         var again = function () { menu(back,card); };
-        picker('Larik 4K · 0.2.1', items, back, function (item) {
+        picker('Larik 4K · 0.3.0', items, back, function (item) {
             if (item.action === 'demo') play(item, back);
             else if (item.action === 'direct') play({title: 'Larik 4K — онлайн', url: setting('larik4k_stream_url')}, back);
             else if (item.action === 'diag') diagnostics(back);
-            else if (item.action === 'open') showEntries(OPEN,back,card,again);
+            else if (item.action === 'open') openCatalog(back,card,again);
             else if (item.action === 'catalog') externalCatalog(back,card,again);
             else restore(back);
         });

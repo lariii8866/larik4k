@@ -13,14 +13,14 @@ buttons[0]();choose(4);assert.match(played.url,/2160-hevc/);
 videos=[{src:played.url,videoWidth:3840,videoHeight:2160,paused:false}];tick();assert.match(notice,/3840×2160/);
 buttons[0]();store.larik4k_stream_url='javascript:alert(1)';choose(2);assert.match(notice,/HTTP/);
 buttons[0]();store.larik4k_stream_url='https://example.com/movie.m3u8';choose(2);assert.equal(played.url,store.larik4k_stream_url);
-buttons[0]();choose(0);assert.equal(selection.items.length,3);choose(0);assert.match(calls.at(-1),/Big%20Buck%20Bunny/);
-respond({query:{pages:{a:{videoinfo:[{derivatives:[
- {src:'https://upload.wikimedia.org/1080.webm',width:1920,height:1080,type:'video/webm; codecs="vp9, opus"'},
- {src:'https://upload.wikimedia.org/2160.webm',width:3840,height:2160,type:'video/webm; codecs="vp9, opus"'},
- {src:'https://upload.wikimedia.org/8k.webm',width:7680,height:4320,type:'video/webm; codecs="vp9"'},
- {src:'https://invalid.example/4k.mp4',width:3840,height:2160,type:'video/mp4; codecs="avc1"'}
-]}]}}}});
-assert.equal(selection.items.length,3);assert.match(selection.items[0].title,/4K.*VP9/);choose(0);assert.match(played.url,/2160.webm/);
+buttons[0]();choose(0);assert.equal(selection.items.length,3);
+let requestsBefore=requests.length;
+choose(0);
+assert.equal(requests.length,requestsBefore,'Open catalog must work without API');
+assert.equal(selection.items.length,5);
+assert.match(selection.items[0].title,/4K.*VP9.*2160p/);
+assert.match(selection.items[2].title,/Full HD.*VP9.*1080p/);
+choose(0);assert.match(played.url,/Big_Buck_Bunny_4K\.webm\.2160p\.vp9\.webm$/);
 store.larik4k_catalog_url='https://example.com/catalog.json';
 buttons[0]();choose(1);
 const entries=[{title:'Test <img>',year:2020,tmdb_id:10,streams:[
@@ -35,5 +35,6 @@ assert.equal(selection.items.length,4);assert.match(selection.items[0].title,/4K
 const holder={find:()=>({length:0,first:()=>({length:1,append:()=>{}})})};
 listeners.full({type:'complite',data:{movie:{title:'Синтел', release_date:'2010-01-01'}},object:{activity:{render:()=>holder}}});
 buttons.at(-1)();choose(0);assert.equal(selection.items.length,1);assert.match(selection.items[0].title,/Sintel/);
-buttons[0]();choose(1);respond({},500);assert.match(notice,/HTTP 500/);assert.match(selection.title,/0.2.0/);
+buttons[0]();choose(1);requests.at(-1).ontimeout();assert.match(notice,/Время ожидания/);
+buttons[0]();choose(1);respond({},500);assert.match(notice,/HTTP 500/);assert.match(selection.title,/0.2.1/);
 console.log('PASS: initialization, settings, test playback, dimension readout, URL validation, open catalog, quality ordering, HEVC priority, 8K/bitrate filtering, escaping, movie matching, request errors');

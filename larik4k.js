@@ -1,4 +1,4 @@
-/* Larik 4K 0.2.0 — LG webOS / Lampa online catalog and compatibility tests.
+/* Larik 4K 0.2.1 — LG webOS / Lampa online catalog and compatibility tests.
  * Test videos: synthetic FFmpeg test patterns, hosted with this plugin.
  * No third-party scraping, credentials, DRM changes or root access.
  */
@@ -97,11 +97,13 @@
             {title: 'Назад'}
         ], back, function () { menu(back); });
     }
-    // The open catalog uses metadata only; media is played from its original host.
+    // The published Wikimedia transcode status lists these ready VP9 presets.
+    // URLs use the documented Wikimedia hash-directory and transcode naming scheme.
+    // No API request is needed to display the built-in quality list.
     var OPEN = [
-        {title: 'Big Buck Bunny', year: 2008, aliases: ['Большой Бак Банни', 'Большой кролик Бак'], file: 'Big Buck Bunny 4K.webm'},
-        {title: 'Sintel', year: 2010, aliases: ['Синтел'], file: 'Sintel movie 4K.webm'},
-        {title: 'Tears of Steel', year: 2012, aliases: ['Слёзы стали', 'Слезы стали'], file: 'Tears of Steel in 4k - Official Blender Foundation release.webm'}
+        {title: 'Big Buck Bunny', year: 2008, aliases: ['Большой Бак Банни', 'Большой кролик Бак'], file: 'Big_Buck_Bunny_4K.webm', base: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm', rates: [16.45, 7.94, 3.79, 2.12]},
+        {title: 'Sintel', year: 2010, aliases: ['Синтел'], file: 'Sintel_movie_4K.webm', base: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f1/Sintel_movie_4K.webm/Sintel_movie_4K.webm', rates: [10.28, 5.09, 2.28, 1.13]},
+        {title: 'Tears of Steel', year: 2012, aliases: ['Слёзы стали', 'Слезы стали'], file: 'Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm', base: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/1/10/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm', rates: [12.76, 6.93, 3.38, 1.73]}
     ];
     var requestId = 0;
     function safeText(s) {
@@ -206,7 +208,7 @@
         if (!streams.length) { notify('Нет совместимых видеопотоков'); again(); return; }
         var items = streams.map(function (s) {
             return {title: ['Видео','HD','Full HD','QHD','4K'][s.tier] + ' · ' + (s.codec || 'кодек не указан') +
-                (s.width && s.height ? ' · ' + s.width + '×' + s.height : '') + (s.hdr ? ' · HDR (заявлено)' : ''),
+                (s.width && s.height ? ' · ' + s.width + '×' + s.height : (s.nominal ? ' · профиль ' + s.nominal + 'p' : '')) + (s.hdr ? ' · HDR (заявлено)' : ''),
                 subtitle: (s.bitrate ? (s.bitrate/1000000).toFixed(1) + ' Мбит/с · ' : '') +
                     (s.language ? safeText(s.language) + ' · ' : '') + 'Выберите другой поток при ошибке', data:s};
         });
@@ -216,34 +218,15 @@
             else play({url:item.data.url, title:displayTitle(entry)}, back);
         });
     }
-    function commonsStreams(data) {
-        var pages = data && data.query && data.query.pages, result = [];
-        if (!pages) return result;
-        Object.keys(pages).forEach(function (key) {
-            var info = pages[key].videoinfo && pages[key].videoinfo[0];
-            var derivatives = info && info.derivatives;
-            if (!derivatives) return;
-            Object.keys(derivatives).forEach(function (k) {
-                var d = derivatives[k];
-                if (!d || typeof d.src !== 'string' || typeof d.type !== 'string' ||
-                    !/^https:\/\/upload\.wikimedia\.org\//i.test(d.src) ||
-                    !/^video\/(webm|mp4)(;|$)/i.test(d.type) || !codec(d.type)) return;
-                // Avoid oversized originals and unsupported 8K streams.
-                var s = stream({url:d.src, width:d.width, height:d.height, type:d.type,
-                    bitrate:d.bandwidth, fps:d.framerate});
-                if (s && s.width && s.height) result.push(s);
-            });
-        });
-        return sortStreams(result);
-    }
     function chooseEntry(entry, back, again) {
         if (!entry.file) return showStreams(entry, entry.streams, back, again);
-        notify('Загрузка вариантов качества…');
-        loadJSON('https://commons.wikimedia.org/w/api.php?action=query&prop=videoinfo&viprop=derivatives&format=json&origin=*&titles=' +
-            encodeURIComponent('File:' + entry.file), function (err, data) {
-            if (err) { notify('Wikimedia: ' + err); again(); return; }
-            showStreams(entry, commonsStreams(data), back, again);
+        var presets = [2160,1440,1080,720];
+        var streams = presets.map(function (p,i) {
+            // The preset identifies a resolution class, not exact frame dimensions.
+            return {url:entry.base+'.'+p+'p.vp9.webm', codec:'VP9', tier:4-i,
+                width:0, height:0, bitrate:Math.round(entry.rates[i]*1000000), nominal:p};
         });
+        showStreams(entry,streams,back,again);
     }
     function showEntries(entries, back, card, again) {
         var matched = entries.filter(function (e) { return match(e,card); });
@@ -276,7 +259,7 @@
             {title: 'Диагностика кодеков', action:'diag'}
         ].concat(DEMOS);
         var again = function () { menu(back,card); };
-        picker('Larik 4K · 0.2.0', items, back, function (item) {
+        picker('Larik 4K · 0.2.1', items, back, function (item) {
             if (item.action === 'demo') play(item, back);
             else if (item.action === 'direct') play({title: 'Larik 4K — онлайн', url: setting('larik4k_stream_url')}, back);
             else if (item.action === 'diag') diagnostics(back);

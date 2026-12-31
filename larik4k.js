@@ -1,4 +1,4 @@
-/* Larik 4K 0.1.0 — LG webOS / Lampa compatibility prototype.
+/* Larik 4K 0.1.1 — LG webOS / Lampa compatibility prototype.
  * Test film: Big Buck Bunny, (c) 2008 Blender Foundation, CC BY 3.0.
  * Source: https://peach.blender.org/download/
  * No third-party scraping, credentials, DRM changes or root access.
@@ -8,14 +8,14 @@
     if (window.larik4k_boot) return;
     if (!window.Lampa) return;
     window.larik4k_boot = true;
-    var L = window.Lampa, $ = window.jQuery || window.$;
+    var Lampa = window.Lampa, $ = window.jQuery || window.$;
     var initialized = false, watchTimer = null;
     var DEMO = {
         title: 'Big Buck Bunny — тест 2160p',
         url: 'https://download.blender.org/demo/movies/BBB/bbb_sunflower_2160p_30fps_normal.mp4'
     };
     function notify(s) {
-        if (L.Noty && L.Noty.show) L.Noty.show(s);
+        if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show(s);
         else console.log('[Larik4K] ' + s);
     }
     function validUrl(s) {
@@ -27,15 +27,15 @@
         } catch (e) { return false; }
     }
     function setting(key) {
-        return L.Storage && L.Storage.get ? L.Storage.get(key, '') : '';
+        return Lampa.Storage && Lampa.Storage.get ? Lampa.Storage.get(key, '') : '';
     }
     function restore(name) {
-        if (L.Controller && L.Controller.toggle) L.Controller.toggle(name || 'content');
+        if (Lampa.Controller && Lampa.Controller.toggle) Lampa.Controller.toggle(name || 'content');
     }
     function picker(title, items, back, select) {
-        L.Select.show({
+        Lampa.Select.show({
             title: title, items: items,
-            onSelect: function (item) { L.Select.close(); select(item); },
+            onSelect: function (item) { Lampa.Select.close(); select(item); },
             onBack: function () { restore(back); }
         });
     }
@@ -78,7 +78,7 @@
         }
         try {
             var url = item.url.trim();
-            L.Player.play({ url: url, title: item.title || 'Larik 4K' });
+            Lampa.Player.play({ url: url, title: item.title || 'Larik 4K' });
             monitor(url);
         } catch (e) {
             notify('Larik 4K: не удалось открыть плеер.');
@@ -98,7 +98,7 @@
     }
     function menu(back) {
         back = back || 'menu';
-        picker('Larik 4K · 0.1', [
+        picker('Larik 4K · 0.1.1', [
             {title: 'Тест 4K — Big Buck Bunny', subtitle: 'Открытый фильм Blender Foundation · 2160p', action: 'demo'},
             {title: 'Смотреть по своему адресу', subtitle: 'MP4 / HLS из настроек Larik 4K', action: 'direct'},
             {title: 'Диагностика кодеков', action: 'diag'}
@@ -111,17 +111,17 @@
     }
     function init() {
         if (initialized) return;
-        if (!$ || !L.Select || !L.Player || !L.Controller) {
+        if (!$ || !Lampa.Select || !Lampa.Player || !Lampa.Controller) {
             notify('Larik 4K: эта версия Lampa не поддержана.');
             return;
         }
         initialized = true;
-        if (L.SettingsApi && L.SettingsApi.addComponent && L.SettingsApi.addParam) {
-            L.SettingsApi.addComponent({
+        if (Lampa.SettingsApi && Lampa.SettingsApi.addComponent && Lampa.SettingsApi.addParam) {
+            Lampa.SettingsApi.addComponent({
                 component: 'larik4k', name: 'Larik 4K',
                 icon: '<svg width="44" height="44" viewBox="0 0 44 44"><rect x="3" y="9" width="38" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 17v8h8m-2-8v13m8-13v13m0-7 7-6m-7 6 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
             });
-            L.SettingsApi.addParam({
+            Lampa.SettingsApi.addParam({
                 component: 'larik4k',
                 param: {name: 'larik4k_stream_url', type: 'input', default: '', placeholder: 'https://…'},
                 field: {name: 'Адрес вашего видеопотока', description: 'Прямая разрешённая ссылка MP4 или HLS (.m3u8)'}
@@ -133,7 +133,7 @@
             btn.on('hover:enter', function () { menu('menu'); });
             target.append(btn);
         }
-        if (L.Listener && L.Listener.follow) L.Listener.follow('full', function (e) {
+        if (Lampa.Listener && Lampa.Listener.follow) Lampa.Listener.follow('full', function (e) {
             if (!e || e.type !== 'complite' || !e.object || !e.object.activity || !e.object.activity.render) return;
             var holder = e.object.activity.render();
             if (!holder || !holder.find || holder.find('.larik4k-card').length) return;
@@ -145,7 +145,7 @@
         });
     }
     if (window.appready) init();
-    else if (L.Listener && L.Listener.follow) L.Listener.follow('app', function (e) {
+    else if (Lampa.Listener && Lampa.Listener.follow) Lampa.Listener.follow('app', function (e) {
         if (e && e.type === 'ready') init();
     });
 })();

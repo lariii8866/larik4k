@@ -1,4 +1,4 @@
-/* Larik 4K 0.3.0 — LG webOS / Lampa online catalog and compatibility tests.
+/* Larik 4K 0.3.1 — LG webOS / Lampa online catalog and compatibility tests.
  * Test videos: synthetic FFmpeg test patterns, hosted with this plugin.
  * No third-party scraping, credentials, DRM changes or root access.
  */
@@ -79,7 +79,9 @@
         }
         try {
             var url = item.url.trim();
-            Lampa.Player.play({ url: url, title: item.title || 'Larik 4K' });
+            var playback = { url: url, title: item.title || 'Larik 4K' };
+            if (item.subtitles && item.subtitles.length) playback.subtitles = item.subtitles;
+            Lampa.Player.play(playback);
             monitor(url);
         } catch (e) {
             notify('Larik 4K: не удалось открыть плеер.');
@@ -102,8 +104,8 @@
     // No API request is needed to display the built-in quality list.
     var OPEN = [
         {"title":"Big Buck Bunny","year":2008,"aliases":["Большой Бак Банни","Большой кролик Бак"],"file":"Big_Buck_Bunny_4K.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm","profiles":[[2160,16.45],[1440,7.94],[1080,3.79],[720,2.12]],"credit":"Blender Foundation"},
-        {"title":"Sintel","year":2010,"aliases":["Синтел"],"file":"Sintel_movie_4K.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f1/Sintel_movie_4K.webm/Sintel_movie_4K.webm","profiles":[[2160,10.28],[1440,5.09],[1080,2.28],[720,1.13]],"credit":"Blender Foundation"},
-        {"title":"Tears of Steel","year":2012,"aliases":["Слёзы стали","Слезы стали"],"file":"Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm","category":"films","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/1/10/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm","profiles":[[2160,12.76],[1440,6.93],[1080,3.38],[720,1.73]],"credit":"Blender Foundation"},
+        {"title":"Sintel","language":"en","captionLanguages":["ru","en"],"year":2010,"aliases":["Синтел"],"file":"Sintel_movie_4K.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f1/Sintel_movie_4K.webm/Sintel_movie_4K.webm","profiles":[[2160,10.28],[1440,5.09],[1080,2.28],[720,1.13]],"credit":"Blender Foundation"},
+        {"title":"Tears of Steel","language":"en","year":2012,"aliases":["Слёзы стали","Слезы стали"],"file":"Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm","category":"films","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/1/10/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm","profiles":[[2160,12.76],[1440,6.93],[1080,3.38],[720,1.73]],"credit":"Blender Foundation"},
         {"title":"Charge","year":2022,"aliases":["Заряд"],"file":"Charge_-_Blender_Open_Movie-full_movie.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7a/Charge_-_Blender_Open_Movie-full_movie.webm/Charge_-_Blender_Open_Movie-full_movie.webm","profiles":[[2160,5.57],[1440,3.18],[1080,1.71],[720,0.934]],"credit":"Blender Foundation"},
         {"title":"The Daily Dweebs","year":2017,"aliases":[],"file":"The_Daily_Dweebs_-_Blender_Open_Movie-full_movie.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b2/The_Daily_Dweebs_-_Blender_Open_Movie-full_movie.webm/The_Daily_Dweebs_-_Blender_Open_Movie-full_movie.webm","profiles":[[2160,4.18],[1440,2.32],[1080,1.26],[720,0.736]],"credit":"Blender Foundation"},
         {"title":"Glass Half","year":2015,"aliases":[],"file":"Glass_Half_-_Blender_Open_Movie-full_movie.webm","category":"animation","base":"https://upload.wikimedia.org/wikipedia/commons/transcoded/0/02/Glass_Half_-_Blender_Open_Movie-full_movie.webm/Glass_Half_-_Blender_Open_Movie-full_movie.webm","profiles":[[1080,2.12],[480,0.701]],"credit":"Blender Foundation","original":[3840,2160],"originalUrl":"https://upload.wikimedia.org/wikipedia/commons/0/02/Glass_Half_-_Blender_Open_Movie-full_movie.webm"},
@@ -145,6 +147,32 @@
         if (w >= 1280 || h >= 720) return 1;
         return 0;
     }
+    function languageCode(value) {
+        var v = String(value || '').trim().toLowerCase();
+        if (/^(ru|rus|ru-ru|russian|русский|русская|рус)$/i.test(v)) return 'ru';
+        if (/^(en|eng|en-us|en-gb|english|английский|английская|англ)$/i.test(v)) return 'en';
+        return '';
+    }
+    function languageRank(s) {
+        return s.language === 'ru' ? 3 : (s.language === 'en' ? (s.original ? 2 : 1) : 0);
+    }
+    function subtitles(list) {
+        var seen = {};
+        if (!Array.isArray(list)) return [];
+        return list.slice(0,20).map(function (sub) {
+            if (!sub || !secureUrl(sub.url)) return null;
+            var lang = languageCode(sub.language || sub.lang);
+            if (!lang || seen[lang + sub.url]) return null;
+            seen[lang + sub.url] = true;
+            var title = lang === 'ru' ? 'Русские' : 'English';
+            return {url:sub.url.trim(), title:title, label:title, language:lang, lang:lang};
+        }).filter(function (x) { return !!x; }).sort(function (a,b) { return a.language === b.language ? 0 : (a.language === 'ru' ? -1 : 1); });
+    }
+    function audioLabel(s) {
+        if (s.language === 'ru') return 'Русский';
+        if (s.language === 'en') return s.original ? 'Английский оригинал' : 'Английский';
+        return 'Язык не указан';
+    }
     function stream(s) {
         if (!s || !secureUrl(s.url)) return null;
         var w = number(s.width), h = number(s.height), c = codec(s.codec || s.type);
@@ -153,7 +181,7 @@
         if (rate > (c === 'HEVC' ? 60000000 : 50000000)) return null;
         if (fps > (c === 'AVC' && quality(w,h) === 4 ? 30 : 60)) return null;
         return {url: s.url.trim(), width: w, height: h, codec: c, bitrate: rate, fps: fps,
-            hdr: s.hdr === true, language: typeof s.language === 'string' ? s.language : '',
+            hdr: s.hdr === true, language: languageCode(s.language), original:s.original === true, subtitles:subtitles(s.subtitles),
             tier: quality(w,h)};
     }
     function sortStreams(list) {
@@ -162,7 +190,7 @@
             if (!s || used[s.url]) return false;
             used[s.url] = true; return true;
         }).sort(function (a,b) {
-            return b.tier-a.tier || (rank[b.codec] || 0)-(rank[a.codec] || 0) ||
+            return b.tier-a.tier || languageRank(b)-languageRank(a) || (rank[b.codec] || 0)-(rank[a.codec] || 0) ||
                 b.width*b.height-a.width*a.height || b.bitrate-a.bitrate;
         });
     }
@@ -217,24 +245,44 @@
     function showStreams(entry, streams, back, again) {
         streams = sortStreams(streams);
         if (!streams.length) { notify('Нет совместимых видеопотоков'); again(); return; }
-        var items = streams.map(function (s) {
+        var manual = streams.map(function (s) {
             return {title: ['Видео','HD','Full HD','QHD','4K'][s.tier] + ' · ' + (s.codec || 'кодек не указан') +
                 (s.width && s.height ? ' · ' + s.width + '×' + s.height : (s.nominal ? ' · профиль ' + s.nominal + 'p' : '')) + (s.hdr ? ' · HDR (заявлено)' : ''),
                 subtitle: (s.bitrate ? (s.bitrate/1000000).toFixed(1) + ' Мбит/с · ' : '') +
-                    (s.language ? safeText(s.language) + ' · ' : '') + 'Выберите другой поток при ошибке', data:s};
+                    audioLabel(s) + ' · ' + (s.subtitles && s.subtitles.length ? 'Субтитры: ' + s.subtitles.map(function(t) { return t.language.toUpperCase(); }).join('/') + ' · ' : '') + 'Выберите другой поток при ошибке', data:s};
         });
+        // Below 720p is never auto-selected; retain it as an explicit manual fallback.
+        var best = streams.filter(function(s) { return s.tier >= 1; })[0];
+        var ru = streams.filter(function(s) { return s.tier >= 1 && s.language === 'ru'; })[0];
+        var en = streams.filter(function(s) { return s.tier >= 1 && s.language === 'en'; }).sort(function(a,b) {
+            return Number(b.original)-Number(a.original) || b.tier-a.tier;
+        })[0];
+        var items = [];
+        function automatic(title,s) {
+            if (s) items.push({title:title + ' · ' + ['Видео','HD','Full HD','QHD','4K'][s.tier],
+                subtitle:audioLabel(s) + ' · ' + (s.codec || 'кодек не указан'),data:s});
+        }
+        automatic('Смотреть — лучшее качество',best);
+        if (ru && ru !== best) automatic('Лучшее с русской озвучкой',ru);
+        if (en && en !== best) automatic('Английская дорожка',en);
+        if (!best) notify('Автовыбор: нет подтверждённого качества 720p или выше.');
+        items = items.concat(manual);
         items.push({title:'Назад к списку', back:true});
         picker(displayTitle(entry), items, back, function (item) {
             if (item.back) again();
-            else play({url:item.data.url, title:displayTitle(entry)}, back);
+            else play({url:item.data.url, title:displayTitle(entry), subtitles:item.data.subtitles}, back);
         });
     }
     function chooseEntry(entry, back, again) {
         if (!entry.file) return showStreams(entry, entry.streams, back, again);
+        var captions = subtitles((entry.captionLanguages || []).map(function(lang) {
+            return {language:lang, url:'https://commons.wikimedia.org/w/api.php?action=timedtext&title=' +
+                encodeURIComponent('File:'+entry.file) + '&lang='+lang+'&trackformat=srt&origin=*'};
+        }));
         var streams = entry.profiles.map(function (profile) {
             var p = profile[0];
             return {url:entry.base+'.'+p+'p.vp9.webm', codec:'VP9', tier:quality(0,p),
-                width:0, height:0, bitrate:Math.round(profile[1]*1000000), nominal:p};
+                width:0, height:0, bitrate:Math.round(profile[1]*1000000), nominal:p, language:entry.language || '', original:!!entry.language, subtitles:captions};
         });
         if (entry.originalUrl && entry.original) streams.push(stream({
             url:entry.originalUrl, codec:'VP9', width:entry.original[0], height:entry.original[1]
@@ -297,12 +345,16 @@
             {title: card ? 'Найти в подключённом каталоге' : 'Подключённый каталог', action:'catalog'},
             {title: 'Смотреть по своему адресу', subtitle: 'MP4 / HLS из настроек Larik 4K', action:'direct'},
             {title: 'Диагностика кодеков', action:'diag'}
-        ].concat(DEMOS);
+        ].concat(DEMOS).concat([{title:'Тест субтитров RU / EN', action:'subtest',
+            subtitle:'8 секунд · включите нужную дорожку в плеере'}]);
         var again = function () { menu(back,card); };
-        picker('Larik 4K · 0.3.0', items, back, function (item) {
+        picker('Larik 4K · 0.3.1', items, back, function (item) {
             if (item.action === 'demo') play(item, back);
             else if (item.action === 'direct') play({title: 'Larik 4K — онлайн', url: setting('larik4k_stream_url')}, back);
             else if (item.action === 'diag') diagnostics(back);
+            else if (item.action === 'subtest') play({title:'Larik 4K — тест субтитров',
+                url:BASE+'larik-test-1080-avc.mp4',
+                subtitles:subtitles([{url:BASE+'larik-test-ru.srt',language:'ru'},{url:BASE+'larik-test-en.srt',language:'en'}])},back);
             else if (item.action === 'open') openCatalog(back,card,again);
             else if (item.action === 'catalog') externalCatalog(back,card,again);
             else restore(back);

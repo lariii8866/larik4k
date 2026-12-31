@@ -17,14 +17,14 @@ buttons[0]();choose(0);assert.equal(selection.items.length,6);assert.match(selec
 let requestsBefore=requests.length;
 choose(0);
 assert.equal(requests.length,requestsBefore,'Open catalog must work without API');
-assert.equal(selection.items.length,5);
-assert.match(selection.items[0].title,/4K.*VP9.*2160p/);
-assert.match(selection.items[2].title,/Full HD.*VP9.*1080p/);
+assert.equal(selection.items.length,6);
+assert.match(selection.items[0].title,/Смотреть.*4K/);assert.match(selection.items[1].title,/4K.*VP9.*2160p/);
+assert.match(selection.items[3].title,/Full HD.*VP9.*1080p/);
 choose(0);assert.match(played.url,/Big_Buck_Bunny_4K\.webm\.2160p\.vp9\.webm$/);
 buttons[0]();choose(0);choose(1);assert.equal(selection.items.length,7);
-assert.match(selection.items[5].title,/Glass Half/);choose(5);assert.match(selection.items[0].title,/4K.*3840×2160/);
+assert.match(selection.items[5].title,/Glass Half/);choose(5);assert.match(selection.items[1].title,/4K.*3840×2160/);
 buttons[0]();choose(0);choose(4);assert.equal(selection.items.length,4);assert.match(selection.items[2].title,/серия 3/);choose(2);assert.match(selection.items[0].title,/Full HD/);
-buttons[0]();choose(0);choose(5);assert.equal(selection.items.length,2);choose(0);assert.match(selection.items[0].title,/HD.*720p/);
+buttons[0]();choose(0);choose(5);assert.equal(selection.items.length,2);choose(0);assert.match(selection.items[1].title,/HD.*720p/);
 assert.equal(requests.length,requestsBefore);
 store.larik4k_catalog_url='https://example.com/catalog.json';
 buttons[0]();choose(1);
@@ -36,10 +36,24 @@ const entries=[{title:'Test <img>',year:2020,tmdb_id:10,streams:[
  {url:'https://example.com/huge.mp4',width:3840,height:2160,codec:'HEVC',bitrate:99000000}
 ]}];
 respond({entries});assert.match(selection.items[0].title,/&lt;img&gt;/);choose(0);
-assert.equal(selection.items.length,4);assert.match(selection.items[0].title,/4K.*HEVC/);choose(0);assert.match(played.url,/hevc.mp4/);
+assert.equal(selection.items.length,5);assert.match(selection.items[0].title,/Смотреть.*4K/);assert.match(selection.items[0].subtitle,/HEVC/);choose(0);assert.match(played.url,/hevc.mp4/);
+buttons[0]();choose(7);assert.equal(played.subtitles.length,2);assert.equal(played.subtitles[0].language,'ru');assert.equal(played.subtitles[1].language,'en');
+buttons[0]();choose(1);
+respond({entries:[{title:'Language test',streams:[
+ {url:'https://example.com/ru1080.mp4',width:1920,height:1080,codec:'AVC',language:'rus'},
+ {url:'https://example.com/en4k.mp4',width:3840,height:2160,codec:'HEVC',language:'eng',original:true,subtitles:[{url:'https://example.com/ru.srt',language:'ru'},{url:'https://example.com/en.srt',language:'en'},{url:'javascript:alert(1)',language:'en'}]},
+ {url:'https://example.com/en720.mp4',width:1280,height:720,codec:'AVC',language:'en'}
+]}]});choose(0);
+assert.match(selection.items[0].title,/Смотреть.*4K/);
+assert.match(selection.items[1].title,/русской озвучкой.*Full HD/);
+choose(0);assert.match(played.url,/en4k/);assert.equal(played.subtitles.length,2);
+buttons[0]();choose(1);respond({entries:[{title:'Same tier',streams:[
+ {url:'https://example.com/en.mp4',width:1920,height:1080,codec:'HEVC',language:'en'},
+ {url:'https://example.com/ru.mp4',width:1920,height:1080,codec:'AVC',language:'ru'}
+]}]});choose(0);choose(0);assert.match(played.url,/ru.mp4/);
 const holder={find:()=>({length:0,first:()=>({length:1,append:()=>{}})})};
 listeners.full({type:'complite',data:{movie:{title:'Синтел', release_date:'2010-01-01'}},object:{activity:{render:()=>holder}}});
-buttons.at(-1)();choose(0);assert.equal(selection.items.length,1);assert.match(selection.items[0].title,/Sintel/);
+buttons.at(-1)();choose(0);assert.equal(selection.items.length,1);assert.match(selection.items[0].title,/Sintel/);choose(0);choose(0);assert.equal(played.subtitles.length,2);assert.match(played.subtitles[0].url,/lang=ru/);
 buttons[0]();choose(1);requests.at(-1).ontimeout();assert.match(notice,/Время ожидания/);
-buttons[0]();choose(1);respond({},500);assert.match(notice,/HTTP 500/);assert.match(selection.title,/0.3.0/);
+buttons[0]();choose(1);respond({},500);assert.match(notice,/HTTP 500/);assert.match(selection.title,/0.3.1/);
 console.log('PASS: initialization, settings, test playback, dimension readout, URL validation, open catalog, quality ordering, HEVC priority, 8K/bitrate filtering, escaping, movie matching, request errors');

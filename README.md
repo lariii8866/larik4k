@@ -7,7 +7,7 @@ Lampa plugin for LG webOS TV, developed for LG 55UQ75006LF (webOS 22). No root c
 Add the following URL in Lampa's plugin settings, then restart Lampa:
 
 ```
-https://lariii8866.github.io/larik4k/larik4k.js?v=050
+https://lariii8866.github.io/larik4k/larik4k.js?v=051
 ```
 
 Open **Larik 4K** in the main menu. The open-film catalog uses a built-in snapshot of the completed Wikimedia Commons VP9 transcodes and streams original-host variants without requesting the metadata API at playback time. The first three Blender Foundation open movies were: [Big Buck Bunny](https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm), [Sintel](https://commons.wikimedia.org/wiki/File:Sintel_movie_4K.webm), and [Tears of Steel](https://commons.wikimedia.org/wiki/File:Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm). The expanded catalog now contains 22 items including six with UHD variants. Browse by quality, films, animation, the three Caminandes episodes and historical anime. See [open-catalog-sources.json](open-catalog-sources.json) for each source and its listed presets. The source pages provide credits, licensing and language information. New streams have not yet been device-tested. Modern licensed commercial catalogs are not bundled.
@@ -44,3 +44,6 @@ Enter the private LAN IPv4 origin of your own server under Settings → Larik 4K
 Compatibility depends on the application's web origin, CORS, HTTP/HTTPS mixed-content policy, server access rules, authentication and the TV decoder. HTTP 401/403 is reported rather than circumvented. The plugin does not store or embed passwords and does not implement automatic authentication; use the authenticated server web interface if required. The server must remain LAN-only. This feature is tested with mocked requests; real LG playback and authentication have not been verified.
 
 - 0.5.0 — optional local TorrServer library, connectivity feedback, video file selection and mocked regression tests. Existing catalog and playback paths are preserved.
+
+
+- 0.5.1 — on Lampa builds exposing the native card source container, add a separate “TorrServer” source entry (Larik 4K · home server). It queries only the already-added local library when selected and filters by exact card title/original title, or title followed by the card year. A no-match result provides an explicit full-library option. The existing Larik 4K card and main-menu options remain as fallbacks. Mocked source-menu tests pass; exact placement on LG must be device-tested.

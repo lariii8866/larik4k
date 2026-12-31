@@ -1,4 +1,4 @@
-/* Larik 4K 0.5.0 — LG webOS / Lampa online catalog and compatibility tests.
+/* Larik 4K 0.5.1 — LG webOS / Lampa online catalog and compatibility tests.
  * Test videos: synthetic FFmpeg test patterns, hosted with this plugin.
  * No third-party scraping, credentials, DRM changes or root access.
  */
@@ -434,7 +434,20 @@
                 url:base+'/stream/'+encodeURIComponent(name)+'?link='+hash+'&index='+f.id+'&play'};
         });
     }
-    function serverLibrary(back, again) {
+    function serverCardMatch(entry, card) {
+        if (!card || !entry) return false;
+        var aliases = [card.title, card.original_title, card.name, card.original_name].map(norm).filter(function(a){return !!a;});
+        var year = String(card.release_date || card.first_air_date || card.year || '').slice(0,4);
+        return [entry.title, entry.name].map(norm).some(function(name){
+            if (!name) return false;
+            return aliases.some(function(alias){
+                if (name === alias) return true;
+                // With extra release metadata require the card's explicit year directly after title.
+                return /^\d{4}$/.test(year) && (name === alias+' '+year || name.indexOf(alias+' '+year+' ') === 0);
+            });
+        });
+    }
+    function serverLibrary(back, again, card) {
         var base = localServer(setting('larik4k_server_url'));
         if (!base) {
             notify('Larik 4K: укажите локальный адрес TorrServer в настройках.');
@@ -447,29 +460,36 @@
                 again(); return;
             }
             var entries = data.slice(0,300).filter(function(e){return e && serverHash(e.hash);});
-            function showList() {
-                var items = entries.map(function(e){
+            function showList(all) {
+                var filtered = card && !all ? entries.filter(function(e){return serverCardMatch(e,card);}) : entries;
+                var items = filtered.map(function(e){
                     return {title:safeText(e.title || e.name || 'Видео'), entry:e, subtitle:'Сохранено на вашем сервере'};
                 });
+                if (card && !all) {
+                    if (!filtered.length) items.push({title:'На домашнем сервере нет совпадений', empty:true});
+                    items.push({title:'Вся домашняя библиотека', all:true});
+                }
                 items.push({title:'Обновить список', refresh:true});
                 items.push({title:'Назад', back:true});
-                picker('TorrServer — библиотека',items,back,function(item){
-                    if (item.refresh) return serverLibrary(back,again);
+                picker(card && !all ? 'TorrServer — '+safeText(card.title || card.name) : 'TorrServer — библиотека',items,back,function(item){
+                    if (item.refresh) return serverLibrary(back,again,all ? null : card);
                     if (item.back) return again();
+                    if (item.all) return showList(true);
+                    if (item.empty) return showList(false);
                     var entry = item.entry, files = serverFiles(base,entry.hash,entry);
                     function showFiles(list) {
                         if (!list.length) {
                             notify('TorrServer: нет доступных видеофайлов. Проверьте метаданные в веб-интерфейсе.');
-                            showList(); return;
+                            showList(all); return;
                         }
                         list.push({title:'Назад',back:true});
                         picker('Выберите видеофайл',list,back,function(file){
-                            if (file.back) showList(); else play(file,back);
+                            if (file.back) showList(all); else play(file,back);
                         });
                     }
                     if (files.length) return showFiles(files);
                     serverRequest(base,{action:'get',hash:entry.hash},function(error,status){
-                        if(error) {notify('TorrServer: '+error); showList(); return;}
+                        if(error) {notify('TorrServer: '+error); showList(all); return;}
                         showFiles(serverFiles(base,entry.hash,status));
                     });
                 });
@@ -491,11 +511,11 @@
         items.push({title:'TorrServer — домашняя библиотека', subtitle:'Видео, уже добавленные на ваш сервер',action:'server'});
         if (card) items.unshift({title:'Найти во всех каталогах', action:'allcatalog'});
         var again = function () { menu(back,card); };
-        picker('Larik 4K · 0.5.0', items, back, function (item) {
+        picker('Larik 4K · 0.5.1', items, back, function (item) {
             if (item.action === 'demo') play(item, back);
             else if (item.action === 'direct') play({title: 'Larik 4K — онлайн', url: setting('larik4k_stream_url')}, back);
             else if (item.action === 'diag') diagnostics(back);
-            else if (item.action === 'server') serverLibrary(back,again);
+            else if (item.action === 'server') serverLibrary(back,again,card);
             else if (item.action === 'subtest') play({title:'Larik 4K — тест субтитров',
                 url:BASE+'larik-test-1080-avc.mp4',
                 subtitles:subtitles([{url:BASE+'larik-test-ru.srt',language:'ru'},{url:BASE+'larik-test-en.srt',language:'en'}])},back);
@@ -504,6 +524,20 @@
             else if (item.action === 'allcatalog') externalCatalog(back,card,again,true);
             else restore(back);
         });
+    }
+    function addNativeSource(holder,card) {
+        if (!holder || !holder.find || holder.find('.larik4k-source').length) return false;
+        var sources = holder.find('.buttons--container').first();
+        if (!sources.length) return false;
+        // The native Source menu builds its entries from the card's source buttons.
+        // Leave the native menu and every other source handler intact.
+        var button = $('<div class="full-start__button selector larik4k-source" data-subtitle="Larik 4K · домашний сервер"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h2M7 17.5h2M13 6.5h4M13 17.5h4"/></svg><span>TorrServer</span></div>');
+        button.on('hover:enter',function(){
+            ++requestId;
+            serverLibrary('content',function(){restore('content');},card);
+        });
+        sources.append(button);
+        return true;
     }
     function init() {
         if (initialized) return;
@@ -542,12 +576,14 @@
         if (Lampa.Listener && Lampa.Listener.follow) Lampa.Listener.follow('full', function (e) {
             if (!e || e.type !== 'complite' || !e.object || !e.object.activity || !e.object.activity.render) return;
             var holder = e.object.activity.render();
-            if (!holder || !holder.find || holder.find('.larik4k-card').length) return;
+            if (!holder || !holder.find) return;
+            var card = (e.data && e.data.movie) || (e.object && e.object.movie) ||
+                (e.object.activity && e.object.activity.movie);
+            addNativeSource(holder,card);
+            if (holder.find('.larik4k-card').length) return;
             var buttons = holder.find('.full-start-new__buttons, .full-start__buttons').first();
             if (!buttons.length) return;
             var button = $('<div class="full-start__button selector larik4k-card"><span>Larik 4K</span></div>');
-            var card = (e.data && e.data.movie) || (e.object && e.object.movie) ||
-                (e.object.activity && e.object.activity.movie);
             button.on('hover:enter', function () {
                 if (!card || !(card.title || card.name)) {
                     notify('Карточка недоступна: открываю общий каталог.');

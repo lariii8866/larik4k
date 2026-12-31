@@ -3,7 +3,7 @@ let selection, played, notice, registered=0, settings=0, tick, videos=[], calls=
 const target={length:1,find:()=>({length:0}),append:()=>{}};
 const Lampa={Noty:{show:s=>notice=s},Select:{show:s=>selection=s,close:()=>{}},Player:{play:x=>played=x},Controller:{toggle:()=>{}},Storage:{get:(k)=>store[k]||''},SettingsApi:{addComponent:()=>registered++,addParam:spec=>{settings++;assert.notEqual(spec.param.values,undefined);}},Listener:{follow:(key,cb)=>listeners[key]=cb}};
 function XHR(){requests.push(this);this.open=(method,url)=>{this.method=method;this.url=url;};this.setRequestHeader=(key,value)=>{};this.send=body=>{this.body=body;calls.push(this.url);};}
-const context={window:{Lampa,appready:true,$:x=>x.startsWith('<')?{on:(ev,cb)=>buttons.push(cb)}:{eq:()=>target}},URL,XMLHttpRequest:XHR,console,document:{querySelectorAll:()=>videos},setInterval:fn=>{tick=fn;return 1},clearInterval:()=>{}};
+const context={window:{Lampa,appready:true,$:x=>x.startsWith('<')?{html:x,on:(ev,cb)=>buttons.push(cb)}:{eq:()=>target}},URL,XMLHttpRequest:XHR,console,document:{querySelectorAll:()=>videos},setInterval:fn=>{tick=fn;return 1},clearInterval:()=>{}};
 const source=fs.readFileSync(require('node:path').join(__dirname,'larik4k.js'),'utf8');
 vm.runInNewContext(source,context);vm.runInNewContext(source,context);
 const choose=(i)=>selection.onSelect(selection.items[i]);
@@ -51,11 +51,11 @@ buttons[0]();choose(1);respond({entries:[{title:'Same tier',streams:[
  {url:'https://example.com/en.mp4',width:1920,height:1080,codec:'HEVC',language:'en'},
  {url:'https://example.com/ru.mp4',width:1920,height:1080,codec:'AVC',language:'ru'}
 ]}]});choose(0);choose(0);assert.match(played.url,/ru.mp4/);
-const holder={find:()=>({length:0,first:()=>({length:1,append:()=>{}})})};
+const holder={find:(sel)=>({length:0,first:()=>({length:sel==='.buttons--container'?0:1,append:()=>{}})})};
 listeners.full({type:'complite',data:{movie:{title:'Синтел', release_date:'2010-01-01'}},object:{activity:{render:()=>holder}}});
 buttons.at(-1)();choose(1);assert.equal(selection.items.length,1);assert.match(selection.items[0].title,/Sintel/);choose(0);choose(0);assert.equal(played.subtitles.length,2);assert.match(played.subtitles[0].url,/lang=ru/);
 buttons[0]();choose(1);requests.at(-1).ontimeout();assert.match(notice,/Время ожидания/);
-buttons[0]();choose(1);respond({},500);assert.match(notice,/HTTP 500/);assert.match(selection.title,/0.5.0/);
+buttons[0]();choose(1);respond({},500);assert.match(notice,/HTTP 500/);assert.match(selection.title,/0.5.1/);
 // Two catalogs load concurrently; matching titles combine into one quality list.
 store.larik4k_catalog_url='https://example.com/a.json | https://example.com/b.json';
 buttons[0]();choose(1);
@@ -95,3 +95,25 @@ serverMenu();respond({},403);assert.match(notice,/HTTP 403/);
 serverMenu();respond({},401);assert.match(notice,/HTTP 401/);
 serverMenu();requests.at(-1).onerror();assert.match(notice,/CORS/);
 console.log('PASS: LAN origin validation, library list/get, safe video selection, direct playback, empty list, access and network errors');
+
+// Native source menu integration and conservative card matching.
+let children=[], cardChildren=[];
+const nativeHolder={find:sel=>{
+    if(sel==='.larik4k-source') return {length:children.length};
+    if(sel==='.larik4k-card') return {length:cardChildren.length};
+    if(sel==='.buttons--container') return {first:()=>({length:1,append:btn=>children.push(btn)})};
+    return {first:()=>({length:1,append:btn=>cardChildren.push(btn)})};
+}};
+let beforeButtons=buttons.length;
+let event={type:'complite',data:{movie:{title:'Синтел',original_title:'Sintel',release_date:'2010-01-01'}},object:{activity:{render:()=>nativeHolder}}};
+listeners.full(event);listeners.full(event);
+assert.equal(children.length,1);assert.equal(cardChildren.length,1);
+assert.match(children[0].html,/data-subtitle="Larik 4K/);assert.match(children[0].html,/<span>TorrServer<\/span>/);
+const nativeClick=buttons[beforeButtons];
+nativeClick();
+respond([{hash,title:'Sintel.2010.1080p',file_stats:[{id:1,path:'Sintel.mp4'}]},{hash,title:'Big Buck Bunny'},{hash,title:'Sintel 2'},{hash,title:'Sintel 2012'}]);
+assert.match(selection.title,/Синтел/);assert.equal(selection.items.filter(e=>e.entry).length,1);assert.match(selection.items[0].title,/Sintel.2010/);
+choose(0);choose(0);assert.match(played.url,/Sintel.mp4/);
+nativeClick();respond([{hash,title:'Big Buck Bunny'}]);assert.match(selection.items[0].title,/нет совпадений/);
+choose(1);assert.equal(selection.items[0].title,'Big Buck Bunny');
+console.log('PASS: native source registration, no duplicates, card match, no-match and explicit library fallback');
